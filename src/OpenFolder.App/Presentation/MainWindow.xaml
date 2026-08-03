@@ -1,0 +1,268 @@
+<Window x:Class="OpenFolder.App.Presentation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Open Folder"
+        Width="1080"
+        Height="700"
+        MinWidth="820"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA"
+        AllowDrop="True"
+        Loaded="OnLoaded"
+        Closing="OnClosing"
+        Drop="OnDrop"
+        DragOver="OnDragOver">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D9DEE8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#1769E0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#1769E0"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="BorderBrush" Value="#D9DEE8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Padding="24,18"
+                Background="White"
+                BorderBrush="#E5E9F0"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="42" Height="42" CornerRadius="10"
+                        Background="#E8F1FF">
+                    <TextBlock Text="&#xE8B7;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="22"
+                               Foreground="#1769E0"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Open Folder"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="#172033"/>
+                        <Border Margin="12,1,0,0"
+                                Padding="9,3"
+                                CornerRadius="10"
+                                Background="#E7F7ED">
+                            <TextBlock Text="{Binding StatusText}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#157347"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Margin="0,4,0,0"
+                               Text="Comparte materiales con las tablets conectadas a esta red local."
+                               Foreground="#657086"/>
+                </StackPanel>
+                <Button Grid.Column="3"
+                        Content="Detener servicio"
+                        IsEnabled="{Binding CanStop}"
+                        Click="OnToggleService"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Margin="24,18,24,12"
+                Padding="18"
+                CornerRadius="12"
+                Background="White"
+                BorderBrush="#E0E5ED"
+                BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Dirección para estudiantes"
+                               FontWeight="SemiBold"
+                               Foreground="#33405A"/>
+                    <DockPanel Margin="0,7,0,0">
+                        <Button DockPanel.Dock="Right"
+                                Margin="8,0,0,0"
+                                Content="Copiar"
+                                Tag="{Binding AliasAddress}"
+                                Click="OnCopyAddress"/>
+                        <TextBox IsReadOnly="True"
+                                 Text="{Binding AliasAddress}"
+                                 ToolTip="Dirección sencilla para escribir en el navegador"/>
+                    </DockPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Dirección IP de respaldo"
+                               FontWeight="SemiBold"
+                               Foreground="#33405A"/>
+                    <DockPanel Margin="0,7,0,0">
+                        <Button DockPanel.Dock="Right"
+                                Margin="8,0,0,0"
+                                Content="Copiar"
+                                Tag="{Binding PrimaryIpAddress}"
+                                Click="OnCopyAddress"/>
+                        <TextBox IsReadOnly="True"
+                                 Text="{Binding PrimaryIpAddress}"/>
+                    </DockPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1"
+                            Grid.ColumnSpan="3"
+                            Margin="0,14,0,0"
+                            Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center"
+                               Text="Alias:"
+                               Foreground="#657086"/>
+                    <TextBox x:Name="AliasBox"
+                             Width="190"
+                             Margin="8,0"
+                             Text="{Binding EditableAlias, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="Guardar alias"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="OnSaveAlias"/>
+                    <ItemsControl Margin="14,0,0,0"
+                                  ItemsSource="{Binding AlternativeAddresses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Margin="0,4,12,0"
+                                           Foreground="#657086"
+                                           Text="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2"
+                Margin="24,0,24,16"
+                CornerRadius="12"
+                Background="White"
+                BorderBrush="#E0E5ED"
+                BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Padding="14,12"
+                        BorderBrush="#E7EAF0"
+                        BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right"
+                                    Orientation="Horizontal">
+                            <Button Content="Nueva carpeta"
+                                    Click="OnCreateFolder"/>
+                            <Button Content="Agregar archivos"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Click="OnAddFiles"/>
+                        </StackPanel>
+                        <Button Width="38"
+                                Padding="0"
+                                Content="←"
+                                ToolTip="Subir un nivel"
+                                Click="OnNavigateUp"/>
+                        <TextBlock Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="#33405A"
+                                   Text="{Binding CurrentRelativeDirectory, FallbackValue=Compartidos, TargetNullValue=Compartidos}"/>
+                    </DockPanel>
+                </Border>
+
+                <ListView x:Name="FileList"
+                          Grid.Row="1"
+                          Margin="8"
+                          BorderThickness="0"
+                          Background="Transparent"
+                          ItemsSource="{Binding Items}"
+                          MouseDoubleClick="OnItemDoubleClick"
+                          KeyDown="OnFileListKeyDown">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Nombre" Width="430">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Width="30"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       FontSize="17"
+                                                       Foreground="#1769E0"
+                                                       Text="&#xE8B7;"/>
+                                            <TextBlock VerticalAlignment="Center"
+                                                       Text="{Binding Name}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Tipo"
+                                            Width="140"
+                                            DisplayMemberBinding="{Binding Kind}"/>
+                            <GridViewColumn Header="Tamaño"
+                                            Width="120"
+                                            DisplayMemberBinding="{Binding Size}"/>
+                            <GridViewColumn Header="Modificado"
+                                            Width="180"
+                                            DisplayMemberBinding="{Binding ModifiedAt}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3"
+                Padding="24,10"
+                Background="White"
+                BorderBrush="#E5E9F0"
+                BorderThickness="0,1,0,0">
+            <Grid>
+                <ProgressBar Height="5"
+                             VerticalAlignment="Top"
+                             Maximum="1"
+                             Value="{Binding CopyProgress}"
+                             Visibility="{Binding IsCopying}"/>
+                <TextBlock Margin="0,8,0,0"
+                           Foreground="#B42318"
+                           Text="{Binding ErrorMessage}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

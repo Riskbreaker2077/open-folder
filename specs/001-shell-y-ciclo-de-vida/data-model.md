@@ -1,0 +1,124 @@
+# Modelo de datos: ventana inicial y ciclo de vida
+
+Status: Approved — Gate 2 passed
+Version: 1.0.0
+Last updated: 2026-08-03
+
+No se utiliza base de datos. Hay dos documentos JSON locales: preferencias
+persistentes y un lease operativo recuperable.
+
+## AppSettings
+
+Ubicación: `%LOCALAPPDATA%\OpenFolder\settings.json`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `schemaVersion` | entero | `1` |
+| `alias` | string | 1–63; `^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$` |
+| `preferredPort` | entero | 1024–65535; inicial `8080` |
+| `sharedFolder` | string | ruta absoluta local, canónica y accesible |
+| `httpNoticeAccepted` | booleano | `false` hasta aceptar advertencia |
+
+Valores iniciales: alias `clase`, puerto `8080` y
+`%USERPROFILE%\Documents\Open Folder\Compartidos`.
+
+### Reglas
+
+- Escritura UTF-8 y atómica mediante archivo temporal en el mismo volumen.
+- Campos desconocidos se ignoran para compatibilidad hacia adelante.
+- Si falla sintaxis o validación, el archivo se mueve a
+  `settings.invalid-<UTC>.json`, se restauran valores iniciales y se informa.
+- No contiene credenciales, nombres de archivos, direcciones de clientes ni
+  información de red persistente.
+
+## EngineLease
+
+Ubicación: `%LOCALAPPDATA%\OpenFolder\runtime\engine-lease.json`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `schemaVersion` | entero | `1` |
+| `appInstanceId` | UUID | token aleatorio de la ejecución |
+| `createdAtUtc` | fecha ISO-8601 | UTC |
+| `engineVersion` | string | versión fijada, inicialmente `3.2.2` |
+| `engineSha256` | string | 64 caracteres hexadecimales |
+| `externalPort` | entero | 1024–65535 |
+| `members` | lista | una entrada por interfaz privada |
+
+### EngineMember
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `pid` | entero | mayor que cero |
+| `processStartedAtUtc` | fecha ISO-8601 | debe coincidir con el proceso |
+| `executablePath` | string | ruta canónica bajo el paquete de Open Folder |
+| `interfaceId` | string | identificador estable del adaptador |
+| `listenAddress` | IPv4 | RFC1918 de la interfaz |
+| `workingDirectory` | string | hijo de `runtime\instances` |
+
+El lease se crea después de iniciar los procesos y antes de anunciar
+direcciones. Se elimina después de detener y comprobar todos los miembros.
+
+## RuntimeSnapshot
+
+Objeto solo en memoria observado por la UI.
+
+| Campo | Tipo |
+|---|---|
+| `state` | `Starting`, `Sharing`, `Stopped`, `Error`, `NoPrivateNetwork` |
+| `aliasAddress` | URI opcional |
+| `primaryIpAddress` | URI opcional |
+| `alternativeAddresses` | lista de URI |
+| `aliasStatus` | `Published`, `Unavailable`, `NotApplicable` |
+| `lastFailure` | código seguro opcional |
+
+### Transiciones válidas
+
+```text
+Starting -> Sharing
+Starting -> NoPrivateNetwork
+Starting -> Error
+Sharing -> Stopped
+Sharing -> Error
+Sharing -> NoPrivateNetwork
+Stopped -> Starting
+NoPrivateNetwork -> Starting -> Sharing
+Error -> Starting
+```
+
+La ventana principal solo acepta el snapshot inicial `Sharing` o
+`NoPrivateNetwork`. Un snapshot `Error` durante bootstrap produce diálogo
+independiente y cierre.
+
+## FileItem
+
+Proyección efímera de un elemento bajo la raíz.
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `name` | string | nombre de Windows validado |
+| `relativePath` | string | nunca absoluto ni con escape de raíz |
+| `kind` | `File` o `Directory` | reparse points no se proyectan |
+| `size` | entero opcional | no negativo |
+| `modifiedAt` | fecha | solo presentación |
+
+## CopyOperation
+
+Estado efímero de una copia.
+
+| Campo | Tipo |
+|---|---|
+| `operationId` | UUID |
+| `source` | ruta local canónica |
+| `destinationRelativePath` | ruta confinada |
+| `temporaryName` | nombre reservado no compartible |
+| `bytesCopied` / `totalBytes` | enteros no negativos |
+| `state` | `Validating`, `Copying`, `Promoting`, `Completed`, `Cancelled`, `Failed` |
+
+Solo `Completed` puede promocionar el temporal al nombre visible.
+
+## Migración
+
+La versión inicial solo admite `schemaVersion: 1`. Una versión futura debe
+incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
+silenciosamente una versión desconocida.

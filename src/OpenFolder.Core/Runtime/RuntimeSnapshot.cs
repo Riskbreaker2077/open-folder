@@ -1,0 +1,150 @@
+using System.Collections.ObjectModel;
+
+namespace OpenFolder.Core.Runtime;
+
+public enum RuntimeState
+{
+    Starting,
+    Sharing,
+    Stopped,
+    Error,
+    NoPrivateNetwork,
+}
+
+public enum AliasStatus
+{
+    Published,
+    Unavailable,
+    NotApplicable,
+}
+
+public sealed class RuntimeSnapshot
+{
+    private RuntimeSnapshot(
+        RuntimeState state,
+        Uri? aliasAddress,
+        Uri? primaryIpAddress,
+        IReadOnlyList<Uri> alternativeAddresses,
+        AliasStatus aliasStatus,
+        string? lastFailure)
+    {
+        State = state;
+        AliasAddress = aliasAddress;
+        PrimaryIpAddress = primaryIpAddress;
+        AlternativeAddresses = alternativeAddresses;
+        AliasStatus = aliasStatus;
+        LastFailure = lastFailure;
+    }
+
+    public RuntimeState State { get; }
+
+    public Uri? AliasAddress { get; }
+
+    public Uri? PrimaryIpAddress { get; }
+
+    public IReadOnlyList<Uri> AlternativeAddresses { get; }
+
+    public AliasStatus AliasStatus { get; }
+
+    public string? LastFailure { get; }
+
+    public bool CanOpenMainWindow =>
+        State is RuntimeState.Sharing or RuntimeState.NoPrivateNetwork;
+
+    public static RuntimeSnapshot Starting()
+    {
+        return Empty(RuntimeState.Starting);
+    }
+
+    public static RuntimeSnapshot Sharing(
+        Uri? aliasAddress,
+        Uri primaryIpAddress,
+        IEnumerable<Uri>? alternativeAddresses,
+        AliasStatus aliasStatus)
+    {
+        ArgumentNullException.ThrowIfNull(primaryIpAddress);
+        EnsureHttpAddress(primaryIpAddress, nameof(primaryIpAddress));
+
+        if (aliasStatus == AliasStatus.Published)
+        {
+            ArgumentNullException.ThrowIfNull(aliasAddress);
+        }
+        else if (aliasAddress is not null)
+        {
+            throw new ArgumentException(
+                "An alias address requires Published alias status.",
+                nameof(aliasAddress));
+        }
+
+        if (aliasAddress is not null)
+        {
+            EnsureHttpAddress(aliasAddress, nameof(aliasAddress));
+        }
+
+        Uri[] alternatives = alternativeAddresses?.ToArray() ?? [];
+        foreach (Uri address in alternatives)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            EnsureHttpAddress(address, nameof(alternativeAddresses));
+        }
+
+        if (aliasStatus == AliasStatus.NotApplicable)
+        {
+            throw new ArgumentException(
+                "Sharing requires a published or unavailable alias status.",
+                nameof(aliasStatus));
+        }
+
+        return new RuntimeSnapshot(
+            RuntimeState.Sharing,
+            aliasAddress,
+            primaryIpAddress,
+            new ReadOnlyCollection<Uri>(alternatives),
+            aliasStatus,
+            lastFailure: null);
+    }
+
+    public static RuntimeSnapshot Stopped()
+    {
+        return Empty(RuntimeState.Stopped);
+    }
+
+    public static RuntimeSnapshot NoPrivateNetwork()
+    {
+        return Empty(RuntimeState.NoPrivateNetwork);
+    }
+
+    public static RuntimeSnapshot Error(string failureCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(failureCode);
+        return new RuntimeSnapshot(
+            RuntimeState.Error,
+            aliasAddress: null,
+            primaryIpAddress: null,
+            Array.Empty<Uri>(),
+            AliasStatus.NotApplicable,
+            failureCode);
+    }
+
+    private static RuntimeSnapshot Empty(RuntimeState state)
+    {
+        return new RuntimeSnapshot(
+            state,
+            aliasAddress: null,
+            primaryIpAddress: null,
+            Array.Empty<Uri>(),
+            AliasStatus.NotApplicable,
+            lastFailure: null);
+    }
+
+    private static void EnsureHttpAddress(Uri address, string parameterName)
+    {
+        if (!address.IsAbsoluteUri ||
+            !string.Equals(address.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "Runtime addresses must be absolute HTTP URIs.",
+                parameterName);
+        }
+    }
+}

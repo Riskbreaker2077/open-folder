@@ -1,0 +1,39 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenFolder.Core", "src\OpenFolder.Core\OpenFolder.Core.csproj", "{5B9E4C5D-229D-4B27-9E4A-96717D81A39A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenFolder.App", "src\OpenFolder.App\OpenFolder.App.csproj", "{126394B1-16EF-431C-A9C8-AC7F090C4FE2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenFolder.Core.Tests", "tests\OpenFolder.Core.Tests\OpenFolder.Core.Tests.csproj", "{6F9A3D0B-5B50-4B46-8B01-F45A50C3EAB1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenFolder.IntegrationTests", "tests\OpenFolder.IntegrationTests\OpenFolder.IntegrationTests.csproj", "{E3F80895-907F-4A27-A438-0CE81D8BE376}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5B9E4C5D-229D-4B27-9E4A-96717D81A39A}.Debug|x64.ActiveCfg = Debug|x64
+		{5B9E4C5D-229D-4B27-9E4A-96717D81A39A}.Debug|x64.Build.0 = Debug|x64
+		{5B9E4C5D-229D-4B27-9E4A-96717D81A39A}.Release|x64.ActiveCfg = Release|x64
+		{5B9E4C5D-229D-4B27-9E4A-96717D81A39A}.Release|x64.Build.0 = Release|x64
+		{126394B1-16EF-431C-A9C8-AC7F090C4FE2}.Debug|x64.ActiveCfg = Debug|x64
+		{126394B1-16EF-431C-A9C8-AC7F090C4FE2}.Debug|x64.Build.0 = Debug|x64
+		{126394B1-16EF-431C-A9C8-AC7F090C4FE2}.Release|x64.ActiveCfg = Release|x64
+		{126394B1-16EF-431C-A9C8-AC7F090C4FE2}.Release|x64.Build.0 = Release|x64
+		{6F9A3D0B-5B50-4B46-8B01-F45A50C3EAB1}.Debug|x64.ActiveCfg = Debug|x64
+		{6F9A3D0B-5B50-4B46-8B01-F45A50C3EAB1}.Debug|x64.Build.0 = Debug|x64
+		{6F9A3D0B-5B50-4B46-8B01-F45A50C3EAB1}.Release|x64.ActiveCfg = Release|x64
+		{6F9A3D0B-5B50-4B46-8B01-F45A50C3EAB1}.Release|x64.Build.0 = Release|x64
+		{E3F80895-907F-4A27-A438-0CE81D8BE376}.Debug|x64.ActiveCfg = Debug|x64
+		{E3F80895-907F-4A27-A438-0CE81D8BE376}.Debug|x64.Build.0 = Debug|x64
+		{E3F80895-907F-4A27-A438-0CE81D8BE376}.Release|x64.ActiveCfg = Release|x64
+		{E3F80895-907F-4A27-A438-0CE81D8BE376}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

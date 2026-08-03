@@ -1,0 +1,133 @@
+using OpenFolder.App.Presentation;
+using OpenFolder.Core.Engine;
+using OpenFolder.Core.Files;
+using OpenFolder.Core.Runtime;
+
+namespace OpenFolder.Core.Tests.Presentation;
+
+[TestClass]
+public sealed class MainViewModelTests
+{
+    private string testRoot = null!;
+
+    [TestInitialize]
+    public void Initialize()
+    {
+        testRoot = Path.Combine(
+            Path.GetTempPath(),
+            "OpenFolder.ViewModelTests",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(testRoot);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        Directory.Delete(testRoot, recursive: true);
+    }
+
+    [TestMethod]
+    public async Task RefreshProjectsFolderFirstAndNavigatesWithoutLeavingRoot()
+    {
+        Directory.CreateDirectory(Path.Combine(testRoot, "Material"));
+        await File.WriteAllTextAsync(Path.Combine(testRoot, "guia.pdf"), "content");
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        await viewModel.RefreshAsync();
+
+        Assert.HasCount(2, viewModel.Items);
+        Assert.AreEqual(FileItemKind.Directory, viewModel.Items[0].Kind);
+        await viewModel.NavigateAsync(viewModel.Items[0]);
+        Assert.AreEqual("Material", viewModel.CurrentRelativeDirectory);
+        await viewModel.NavigateUpAsync();
+        Assert.AreEqual("", viewModel.CurrentRelativeDirectory);
+    }
+
+    [TestMethod]
+    public void SharingSnapshotShowsAliasPrimaryAndAlternatives()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        Assert.AreEqual("Compartiendo", viewModel.StatusText);
+        Assert.AreEqual("http://clase.local:8080/", viewModel.AliasAddress!.AbsoluteUri);
+        Assert.AreEqual("http://192.168.1.20:8080/", viewModel.PrimaryIpAddress!.AbsoluteUri);
+        Assert.HasCount(1, viewModel.AlternativeAddresses);
+        Assert.IsTrue(viewModel.IsAliasAvailable);
+        Assert.IsTrue(viewModel.CanStop);
+    }
+
+    [TestMethod]
+    public void NoPrivateNetworkShowsGuidanceWithoutAddresses()
+    {
+        MainViewModel viewModel = CreateViewModel(
+            RuntimeSnapshot.NoPrivateNetwork());
+
+        Assert.AreEqual("Error — sin red privada", viewModel.StatusText);
+        Assert.IsNull(viewModel.AliasAddress);
+        Assert.IsNull(viewModel.PrimaryIpAddress);
+        Assert.IsTrue(viewModel.CanStart);
+    }
+
+    [TestMethod]
+    public void UnexpectedExitAllowsOnlyOneManualRestart()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+        viewModel.ApplySnapshot(RuntimeSnapshot.Error(EngineFailureCode.Exited));
+
+        Assert.IsTrue(viewModel.CanStart);
+        Assert.IsTrue(viewModel.TryBeginManualRestart());
+        Assert.IsFalse(viewModel.CanStart);
+        Assert.IsFalse(viewModel.TryBeginManualRestart());
+        StringAssert.Contains(viewModel.ErrorMessage, "inesperadamente");
+    }
+
+    [TestMethod]
+    public async Task MutationsRefreshVisibleItemsAndNeverDeleteWithoutConfirmation()
+    {
+        await File.WriteAllTextAsync(Path.Combine(testRoot, "guia.txt"), "content");
+        var recycle = new RecordingRecycleBin();
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot(), recycle);
+        await viewModel.RefreshAsync();
+
+        await viewModel.DeleteAsync(viewModel.Items[0], confirmed: false);
+
+        Assert.IsFalse(recycle.WasCalled);
+        Assert.HasCount(1, viewModel.Items);
+        StringAssert.Contains(viewModel.ErrorMessage, "cancelada");
+    }
+
+    private MainViewModel CreateViewModel(
+        RuntimeSnapshot snapshot,
+        IRecycleBin? recycleBin = null)
+    {
+        return new MainViewModel(
+            snapshot,
+            new SharedFolderCatalog(testRoot),
+            new FileCopyService(testRoot),
+            new FileMutationService(
+                testRoot,
+                recycleBin ?? new RecordingRecycleBin()));
+    }
+
+    private static RuntimeSnapshot SharingSnapshot()
+    {
+        return RuntimeSnapshot.Sharing(
+            new Uri("http://clase.local:8080/"),
+            new Uri("http://192.168.1.20:8080/"),
+            [new Uri("http://10.0.0.20:8080/")],
+            AliasStatus.Published);
+    }
+
+    private sealed class RecordingRecycleBin : IRecycleBin
+    {
+        public bool WasCalled { get; private set; }
+
+        public Task<bool> RecycleAsync(
+            string path,
+            CancellationToken cancellationToken = default)
+        {
+            WasCalled = true;
+            return Task.FromResult(true);
+        }
+    }
+}

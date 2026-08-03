@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "3.2.2",
+  "executable": "hfs.exe",
+  "executableSha256": "0eff0eb6719dd35095296b81e8743ff0c016ebc8f86888fd8c0aa03aa9f692b5",
+  "archiveSha256": "8c6d4aef24df7a7f5bf58bf2bcde52932afcd1cc31b50bdc5d2fb8b02d41c514",
+  "releaseUrl": "https://github.com/rejetto/hfs/releases/tag/v3.2.2"
+}

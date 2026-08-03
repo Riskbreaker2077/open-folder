@@ -1,0 +1,509 @@
+﻿# Lista de tareas: ventana inicial y ciclo de vida
+
+Status: In progress — Gate 3 passed
+Version: 1.3.0
+Last updated: 2026-08-03
+
+## Plan reference
+
+Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
+
+## Reglas de ejecución
+
+- Cada tarea corresponde a un commit y a una sesión de implementación.
+- Ninguna tarea modifica más de tres archivos indicados.
+- Una prueba falla primero; la tarea de implementación siguiente la hace pasar.
+- Los contratos `LOCKED` no se modifican durante la Fase 4.
+- `[P]` solo indica que puede ejecutarse en paralelo con otras tareas `[P]` que
+  tengan satisfechas sus dependencias y no compartan archivos.
+
+## 1. Base del repositorio
+
+- [x] **TASK-001** [S] Crear la solución y reglas comunes
+  - Files: `OpenFolder.sln`, `Directory.Build.props`
+  - Depends on: none
+  - Satisfies: habilita la estructura aprobada; no implementa un AC.
+
+- [x] **TASK-002** [S] Crear los proyectos de producción
+  - Files: `OpenFolder.sln`, `src/OpenFolder.Core/OpenFolder.Core.csproj`,
+    `src/OpenFolder.App/OpenFolder.App.csproj`
+  - Depends on: TASK-001
+  - Satisfies: habilita la estructura aprobada; no implementa un AC.
+
+- [x] **TASK-003** [S] Crear el punto de entrada mínimo de WPF
+  - Files: `src/OpenFolder.App/App.xaml`,
+    `src/OpenFolder.App/App.xaml.cs`
+  - Crea una aplicación sin `StartupUri`; el bootstrap decidirá si muestra la
+    ventana principal o el diálogo fatal.
+  - Depends on: TASK-002
+  - Satisfies: habilita el arranque WPF sin anticipar comportamiento de AC-1.
+
+- [x] **TASK-004** [S] Excluir artefactos locales de compilación
+  - Files: `.gitignore`
+  - Excluye `bin`, `obj`, resultados de pruebas, artefactos de benchmarks y
+    metadatos locales del IDE sin ocultar fuentes ni el binario HFS fijado.
+  - Depends on: TASK-003
+  - Satisfies: mantiene cada commit limitado a fuentes y evidencia intencional.
+
+- [x] **TASK-005** [S] Crear los proyectos de pruebas
+  - Files: `OpenFolder.sln`,
+    `tests/OpenFolder.Core.Tests/OpenFolder.Core.Tests.csproj`,
+    `tests/OpenFolder.IntegrationTests/OpenFolder.IntegrationTests.csproj`
+  - Depends on: TASK-004
+  - Satisfies: habilita la estrategia de pruebas; no implementa un AC.
+
+- [x] **TASK-006** [S] Declarar la política de ejecución de MSTest
+  - Files: `tests/OpenFolder.Core.Tests/MSTestSettings.cs`,
+    `tests/OpenFolder.IntegrationTests/MSTestSettings.cs`
+  - Las pruebas unitarias pueden ejecutarse en paralelo por método; las pruebas
+    de integración se ejecutan en serie para no compartir procesos, puertos ni
+    estado de Windows.
+  - Depends on: TASK-005
+  - Satisfies: hace explícita y determinista la ejecución de pruebas.
+
+- [x] **TASK-007** [S] Configurar referencias y ejecutar pruebas de humo
+  - Files: `src/OpenFolder.App/OpenFolder.App.csproj`,
+    `tests/OpenFolder.Core.Tests/OpenFolder.Core.Tests.csproj`,
+    `tests/OpenFolder.IntegrationTests/OpenFolder.IntegrationTests.csproj`
+  - Verifica `dotnet build` y `dotnet test` vacíos en Windows x64.
+  - Depends on: TASK-006
+  - Satisfies: base verificable para todos los AC.
+
+## 2. Preferencias y modelo operativo
+
+- [x] **TASK-008** [S] [P] Escribir pruebas de validación de `AppSettings`
+  - Files: `tests/OpenFolder.Core.Tests/Settings/AppSettingsTests.cs`
+  - Tests: AC-3, AC-8, AC-E3.
+  - Contract: `contracts/settings.md`; model: `data-model.md → AppSettings`.
+  - Depends on: TASK-007
+
+- [x] **TASK-009** [S] Implementar `AppSettings` y sus reglas
+  - Files: `src/OpenFolder.Core/Settings/AppSettings.cs`,
+    `src/OpenFolder.Core/Settings/SettingsValidation.cs`
+  - Contract: `contracts/settings.md`
+  - Depends on: TASK-008
+  - Satisfies: AC-3, AC-8, AC-E3.
+
+- [x] **TASK-010** [S] [P] Escribir pruebas de carga y guardado atómico
+  - Files: `tests/OpenFolder.Core.Tests/Settings/SettingsStoreTests.cs`
+  - Tests: AC-3, AC-8, AC-E9.
+  - Contract: `contracts/settings.md`
+  - Depends on: TASK-009
+
+- [x] **TASK-011** [M] Implementar `SettingsStore`
+  - Files: `src/OpenFolder.Core/Settings/SettingsStore.cs`,
+    `src/OpenFolder.Core/Settings/SettingsLoadResult.cs`
+  - Contract: `contracts/settings.md`
+  - Depends on: TASK-010
+  - Satisfies: AC-3, AC-8, AC-E9.
+
+- [x] **TASK-012** [S] [P] Escribir pruebas de estados y transiciones
+  - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`
+  - Tests: AC-1, AC-10, AC-E1, AC-E2, AC-E6.
+  - Model: `data-model.md → RuntimeSnapshot`.
+  - Depends on: TASK-007
+
+- [x] **TASK-013** [S] Implementar el modelo de estado observable
+  - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`,
+    `src/OpenFolder.Core/Runtime/RuntimeStateMachine.cs`
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-012
+  - Satisfies: AC-1, AC-10, AC-E1, AC-E2, AC-E6.
+
+## 3. Confinamiento y operaciones de archivos
+
+- [x] **TASK-014** [M] [P] Escribir pruebas adversariales de confinamiento
+  - Files: `tests/OpenFolder.Core.Tests/Files/PathConfinementTests.cs`
+  - Tests: AC-E5, AC-E7; incluye `..`, rutas de dispositivo, junctions,
+    symlinks, nombres reservados y comparación de prefijos engañosa.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-007
+
+- [x] **TASK-015** [M] Implementar canonicalización y confinamiento
+  - Files: `src/OpenFolder.Core/Files/PathConfinement.cs`,
+    `src/OpenFolder.Core/Files/PathValidationResult.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-014
+  - Satisfies: AC-E5, AC-E7.
+
+- [x] **TASK-016** [S] [P] Escribir pruebas de creación y enumeración
+  - Files: `tests/OpenFolder.Core.Tests/Files/SharedFolderCatalogTests.cs`
+  - Tests: AC-3, AC-6, AC-NF2.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-015
+
+- [x] **TASK-017** [M] Implementar catálogo y creación de carpetas
+  - Files: `src/OpenFolder.Core/Files/FileItem.cs`,
+    `src/OpenFolder.Core/Files/SharedFolderCatalog.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-016
+  - Satisfies: AC-3, AC-6, base de AC-NF2.
+
+- [x] **TASK-018** [M] [P] Escribir pruebas de copia transaccional
+  - Files: `tests/OpenFolder.Core.Tests/Files/CopyOperationTests.cs`,
+    `tests/OpenFolder.Core.Tests/Files/CopyFaultTests.cs`
+  - Tests: AC-4, AC-5, AC-15, AC-16, AC-E7, AC-E8.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-015
+
+- [x] **TASK-019** [M] Implementar copia temporal, progreso y cancelación
+  - Files: `src/OpenFolder.Core/Files/CopyOperation.cs`,
+    `src/OpenFolder.Core/Files/FileCopyService.cs`,
+    `src/OpenFolder.Core/Files/CopyConflictPolicy.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-018
+  - Satisfies: AC-4, AC-5, AC-15, AC-16, AC-E7, AC-E8.
+
+- [x] **TASK-020** [S] [P] Escribir pruebas de renombrado y contrato de Papelera
+  - Files: `tests/OpenFolder.Core.Tests/Files/FileMutationServiceTests.cs`
+  - Tests: AC-6, AC-15, AC-E4, AC-E5.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-015
+
+- [x] **TASK-021** [M] Implementar renombrado y puerto de Papelera
+  - Files: `src/OpenFolder.Core/Files/FileMutationService.cs`,
+    `src/OpenFolder.Core/Files/IRecycleBin.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-020
+  - Satisfies: AC-6, AC-15, AC-E4, AC-E5.
+
+- [x] **TASK-022** [S] Escribir prueba Windows de envío a la Papelera
+  - Files: `tests/OpenFolder.IntegrationTests/Windows/RecycleBinTests.cs`
+  - Tests: AC-6, AC-E4.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-021
+
+- [x] **TASK-023** [S] Implementar adaptador `WindowsRecycleBin`
+  - Files: `src/OpenFolder.App/Windows/Files/WindowsRecycleBin.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-022
+  - Satisfies: AC-6, AC-E4.
+
+## 4. Binario, configuración y procesos HFS
+
+- [x] **TASK-024** [S] Incorporar el artefacto oficial HFS 3.2.2
+  - Files: `engines/hfs/hfs.exe`, `engines/hfs/LICENSE.txt`,
+    `engines/hfs/THIRD-PARTY-NOTICES.md`
+  - Descarga únicamente desde la release oficial; registra procedencia y
+    obligaciones GPL-3.0. No ejecuta el binario en esta tarea.
+  - Depends on: TASK-007
+  - Satisfies: prerrequisito verificable de AC-E1 y AC-12.
+
+- [x] **TASK-025** [S] Escribir pruebas del manifest y checksum del motor
+  - Files: `tests/OpenFolder.Core.Tests/Engine/EngineManifestTests.cs`
+  - Tests: AC-E1, AC-E10.
+  - Contract: `contracts/engine-lifecycle.md`, `contracts/hfs-config.md`
+  - Depends on: TASK-024
+
+- [x] **TASK-026** [S] Implementar manifest y verificador de integridad
+  - Files: `src/OpenFolder.Core/Engine/EngineManifest.cs`,
+    `src/OpenFolder.Core/Engine/EngineIntegrityVerifier.cs`,
+    `engines/hfs/manifest.json`
+  - Contract: `contracts/engine-lifecycle.md`, `contracts/hfs-config.md`
+  - Depends on: TASK-025
+  - Satisfies: AC-E1, AC-E10.
+
+- [x] **TASK-027** [S] Escribir pruebas del generador de configuración HFS
+  - Files: `tests/OpenFolder.Core.Tests/Engine/HfsConfigWriterTests.cs`
+  - Tests: AC-12, AC-E1, AC-E5.
+  - Contract: `contracts/hfs-config.md`
+  - Depends on: TASK-026
+
+- [x] **TASK-028** [M] Implementar configuración HFS determinista
+  - Files: `src/OpenFolder.Core/Engine/HfsConfig.cs`,
+    `src/OpenFolder.Core/Engine/HfsConfigWriter.cs`
+  - Contract: `contracts/hfs-config.md`
+  - Depends on: TASK-027
+  - Satisfies: AC-12, AC-E1, AC-E5.
+
+- [x] **TASK-029** [M] Escribir pruebas de proceso y health check
+  - Files: `tests/OpenFolder.IntegrationTests/Engine/HfsProcessTests.cs`,
+    `tests/OpenFolder.IntegrationTests/Engine/HfsHealthProbeTests.cs`
+  - Tests: AC-1, AC-9, AC-11, AC-E1, AC-E2.
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-028
+
+- [x] **TASK-030** [M] Implementar proceso HFS y health probe
+  - Files: `src/OpenFolder.Core/Engine/HfsProcess.cs`,
+    `src/OpenFolder.Core/Engine/HfsHealthProbe.cs`,
+    `src/OpenFolder.Core/Engine/EngineFailureCode.cs`
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-029
+  - Satisfies: AC-1, AC-9, AC-11, AC-E1, AC-E2.
+
+- [x] **TASK-031** [M] Escribir pruebas de lease y huérfanos
+  - Files: `tests/OpenFolder.Core.Tests/Engine/EngineLeaseTests.cs`,
+    `tests/OpenFolder.IntegrationTests/Engine/OrphanRecoveryTests.cs`
+  - Tests: AC-2, AC-11, AC-E10.
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-030
+
+- [x] **TASK-032** [M] Implementar lease y recuperación fail-closed
+  - Files: `src/OpenFolder.Core/Engine/EngineLease.cs`,
+    `src/OpenFolder.Core/Engine/EngineLeaseStore.cs`,
+    `src/OpenFolder.Core/Engine/OrphanRecovery.cs`
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-031
+  - Satisfies: AC-2, AC-11, AC-E10.
+
+## 5. Red, puerto y alias
+
+- [x] **TASK-033** [M] [P] Escribir pruebas de selección de interfaces y puerto
+  - Files: `tests/OpenFolder.Core.Tests/Networking/NetworkSelectionTests.cs`,
+    `tests/OpenFolder.Core.Tests/Networking/PortSelectionTests.cs`
+  - Tests: AC-7, AC-9, AC-13, AC-E6.
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-007
+
+- [x] **TASK-034** [M] Implementar selección pura de red y puerto
+  - Files: `src/OpenFolder.Core/Networking/NetworkCandidate.cs`,
+    `src/OpenFolder.Core/Networking/NetworkSelection.cs`,
+    `src/OpenFolder.Core/Networking/PortSelection.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-033
+  - Satisfies: AC-7, AC-9, AC-13, AC-E6.
+
+- [x] **TASK-035** [M] Escribir pruebas Windows del inventario de red
+  - Files: `tests/OpenFolder.IntegrationTests/Windows/WindowsNetworkInventoryTests.cs`
+  - Tests: AC-7, AC-13, AC-E6.
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-034
+
+- [x] **TASK-036** [M] Implementar inventario y eventos de red de Windows
+  - Files: `src/OpenFolder.App/Windows/Networking/WindowsNetworkInventory.cs`,
+    `src/OpenFolder.App/Windows/Networking/NetworkProfileInterop.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-035
+  - Satisfies: AC-7, AC-13, AC-E6.
+
+- [x] **TASK-037** [M] Escribir pruebas Windows del publicador mDNS
+  - Files: `tests/OpenFolder.IntegrationTests/Windows/WindowsMdnsPublisherTests.cs`
+  - Tests: AC-7, AC-8, AC-E3, AC-E6.
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-034
+
+- [x] **TASK-038** [M] Implementar publicador DNS-SD/mDNS nativo
+  - Files: `src/OpenFolder.App/Windows/Networking/WindowsMdnsPublisher.cs`,
+    `src/OpenFolder.App/Windows/Networking/DnsServiceInterop.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-037
+  - Satisfies: AC-7, AC-8, AC-E3, AC-E6.
+
+- [x] **TASK-039** [M] Escribir pruebas del grupo transaccional HFS
+  - Files: `tests/OpenFolder.IntegrationTests/Engine/EngineGroupTests.cs`
+  - Tests: AC-1, AC-9, AC-10, AC-11, AC-E1, AC-E2, AC-E6.
+  - Contract: `contracts/engine-lifecycle.md`,
+    `contracts/network-addressing.md`
+  - Depends on: TASK-030, TASK-032, TASK-034
+
+- [x] **TASK-040** [M] Implementar `EngineGroup`
+  - Files: `src/OpenFolder.Core/Engine/EngineGroup.cs`,
+    `src/OpenFolder.Core/Engine/EngineGroupResult.cs`
+  - Contract: `contracts/engine-lifecycle.md`,
+    `contracts/network-addressing.md`
+  - Depends on: TASK-039
+  - Satisfies: AC-1, AC-9, AC-10, AC-11, AC-E1, AC-E2, AC-E6.
+
+## 6. Bootstrap y ventana WPF
+
+- [x] **TASK-041** [M] Escribir pruebas de instancia única y bootstrap
+  - Files: `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`,
+    `tests/OpenFolder.IntegrationTests/App/SingleInstanceTests.cs`
+  - Tests: AC-1, AC-2, AC-3, AC-14, AC-E1, AC-E6, AC-E9, AC-E10.
+  - Contract: `contracts/engine-lifecycle.md`, `contracts/settings.md`
+  - Depends on: TASK-011, TASK-013, TASK-032, TASK-036, TASK-038, TASK-040
+
+- [x] **TASK-042** [M] Implementar instancia única y bootstrap
+  - Files: `src/OpenFolder.App/Bootstrap/SingleInstanceCoordinator.cs`,
+    `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
+    `src/OpenFolder.App/App.xaml.cs`
+  - Contract: `contracts/engine-lifecycle.md`, `contracts/settings.md`
+  - Depends on: TASK-041
+  - Satisfies: AC-1, AC-2, AC-3, AC-14, AC-E1, AC-E6, AC-E9, AC-E10.
+
+- [x] **TASK-043** [M] Escribir pruebas del ViewModel principal
+  - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
+  - Tests: AC-7, AC-8, AC-10, AC-13, AC-14, AC-E2, AC-E3, AC-E6.
+  - Contract: `contracts/network-addressing.md`,
+    `contracts/engine-lifecycle.md`
+  - Depends on: TASK-013, TASK-017, TASK-019, TASK-021, TASK-040
+
+- [x] **TASK-044** [M] Implementar `MainViewModel`
+  - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`,
+    `src/OpenFolder.App/Presentation/ObservableObject.cs`,
+    `src/OpenFolder.App/Presentation/UiText.cs`
+  - Contract: `contracts/network-addressing.md`,
+    `contracts/engine-lifecycle.md`, `contracts/file-operations.md`
+  - Depends on: TASK-043
+  - Satisfies: AC-7, AC-8, AC-10, AC-13, AC-14, AC-E2, AC-E3, AC-E6.
+
+- [x] **TASK-045** [M] Escribir pruebas de comportamiento de la ventana
+  - Files: `tests/OpenFolder.IntegrationTests/App/MainWindowTests.cs`
+  - Tests: AC-4, AC-5, AC-6, AC-7, AC-10, AC-15, AC-16, AC-E4.
+  - Contract: `contracts/file-operations.md`,
+    `contracts/network-addressing.md`
+  - Depends on: TASK-044
+
+- [x] **TASK-046** [M] Implementar shell WPF tipo carpeta
+  - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`,
+    `src/OpenFolder.App/Presentation/MainWindow.xaml.cs`
+  - Contract: `contracts/file-operations.md`,
+    `contracts/network-addressing.md`
+  - Depends on: TASK-045
+  - Satisfies: AC-4, AC-5, AC-6, AC-7, AC-10, AC-15, AC-16, AC-E4.
+
+- [x] **TASK-047** [S] Escribir pruebas del diálogo fatal y cierre
+  - Files: `tests/OpenFolder.IntegrationTests/App/AppLifetimeTests.cs`
+  - Tests: AC-11, AC-16, AC-E1.
+  - Contract: `contracts/engine-lifecycle.md`
+  - Depends on: TASK-042, TASK-046
+
+- [x] **TASK-048** [M] Implementar diálogo fatal y cierre coordinado
+  - Files: `src/OpenFolder.App/Presentation/FatalErrorDialog.xaml`,
+    `src/OpenFolder.App/Presentation/FatalErrorDialog.xaml.cs`,
+    `src/OpenFolder.App/Bootstrap/AppLifetimeCoordinator.cs`
+  - Contract: `contracts/engine-lifecycle.md`,
+    `contracts/file-operations.md`
+  - Depends on: TASK-047
+  - Satisfies: AC-11, AC-16, AC-E1.
+
+## 7. Validación integrada y rendimiento
+
+- [x] **TASK-049** [M] Escribir matriz E2E de permisos HFS
+  - Files: `tests/OpenFolder.IntegrationTests/E2E/HfsReadOnlyE2ETests.cs`,
+    `tests/OpenFolder.IntegrationTests/Fixtures/HfsFixture.cs`
+  - Tests: AC-12, AC-E5; lista, descarga, upload, delete y API administrativa.
+  - Contract: `contracts/hfs-config.md`
+  - Depends on: TASK-040
+
+- [x] **TASK-050** [M] Corregir integración HFS hasta satisfacer el contrato
+  - Files: `src/OpenFolder.Core/Engine/HfsConfigWriter.cs`,
+    `src/OpenFolder.Core/Engine/HfsHealthProbe.cs`
+  - Contract: `contracts/hfs-config.md`; no cambia el contrato.
+  - Depends on: TASK-049
+  - Satisfies: AC-12, AC-E5.
+
+- [x] **TASK-051** [M] Escribir pruebas de reconciliación de red
+  - Files: `tests/OpenFolder.IntegrationTests/E2E/NetworkRecoveryE2ETests.cs`
+  - Tests: AC-7, AC-10, AC-E2, AC-E6.
+  - Contract: `contracts/network-addressing.md`,
+    `contracts/engine-lifecycle.md`
+  - Depends on: TASK-038, TASK-040, TASK-048
+
+- [x] **TASK-052** [M] Implementar reconciliación entre red, HFS y UI
+  - Files: `src/OpenFolder.App/Bootstrap/NetworkReconciler.cs`,
+    `src/OpenFolder.App/App.xaml.cs`
+  - Contract: `contracts/network-addressing.md`,
+    `contracts/engine-lifecycle.md`
+  - Depends on: TASK-051
+  - Satisfies: AC-7, AC-10, AC-E2, AC-E6.
+
+- [x] **TASK-053** [M] Crear benchmarks automatizados de inicio e interfaz
+  - Files: `tests/OpenFolder.IntegrationTests/Performance/StartupBenchmarks.cs`,
+    `tests/OpenFolder.IntegrationTests/Performance/FolderUiBenchmarks.cs`
+  - Tests: AC-NF1, AC-NF2.
+  - Depends on: TASK-046, TASK-052
+
+- [ ] **TASK-054** [M] Optimizar únicamente los cuellos medidos
+  - Files: máximo dos archivos de producción identificados por TASK-053 y
+    `specs/001-shell-y-ciclo-de-vida/decision-log.md`
+  - Registra medición antes/después; no cambia contratos.
+  - Depends on: TASK-053
+  - Satisfies: AC-NF1, AC-NF2.
+
+- [x] **TASK-055** [M] Crear prueba de 30 descargas concurrentes
+  - Files: `tests/OpenFolder.IntegrationTests/Performance/ConcurrentDownloadsTests.cs`
+  - Tests: AC-NF3.
+  - Depends on: TASK-049, TASK-054
+
+- [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
+  - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
+  - Registra Windows 10/11, navegadores de tablets, alias/IP y AC-1 a AC-NF3.
+  - Depends on: TASK-055
+  - Satisfies: evidencia manual de las historias primaria y secundarias.
+
+- [ ] **TASK-057** [S] Ejecutar auditoría final de drift y trazabilidad
+  - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`
+  - Comprueba cada MUST contra prueba, implementación, contrato y resultado.
+  - Depends on: TASK-056
+  - Satisfies: Gate 5 documental; no implementa funcionalidad.
+
+## Grafo resumido
+
+```text
+001 -> 002 -> 003 -> 004 -> 005 -> 006 -> 007
+007 -> {008,012,014,024,033}
+008 -> 009 -> 010 -> 011
+012 -> 013
+014 -> 015 -> {016,018,020}
+016 -> 017
+018 -> 019
+020 -> 021 -> 022 -> 023
+024 -> 025 -> 026 -> 027 -> 028 -> 029 -> 030 -> 031 -> 032
+033 -> 034 -> {035,037}
+035 -> 036
+037 -> 038
+{030,032,034} -> 039 -> 040
+{011,013,032,036,038,040} -> 041 -> 042
+{013,017,019,021,040} -> 043 -> 044 -> 045 -> 046
+{042,046} -> 047 -> 048
+040 -> 049 -> 050
+{038,040,048} -> 051 -> 052
+{046,052} -> 053 -> 054
+{049,054} -> 055 -> 056 -> 057
+```
+
+## Gate 3
+
+- [x] Las tareas caben en una sesión de implementación.
+- [x] Las pruebas preceden a cada implementación de comportamiento.
+- [x] Ninguna tarea declara más de tres archivos.
+- [x] Cada prueba referencia AC concretos.
+- [x] Cada implementación referencia contratos y AC.
+- [x] Las dependencias forman un DAG.
+- [x] Las tareas `[P]` no comparten archivos de escritura.
+- [x] Aprobado por el responsable del proyecto el 2026-08-03.
+
+## Change history
+
+### 1.3.0 — 2026-08-03
+
+- Enmienda preaprobada por el responsable: se añadió TASK-006 para declarar
+  explícitamente la paralelización exigida por MSTest 4.
+- Unitarias paralelas por método; integración serial para aislar recursos del
+  sistema. Las tareas posteriores y el DAG se renumeraron.
+
+### 1.2.0 — 2026-08-03
+
+- Enmienda aprobada: se añadió TASK-004 para excluir artefactos generados de
+  Git antes de continuar con los proyectos de pruebas.
+- Las tareas posteriores se renumeraron y el DAG se actualizó; no cambiaron
+  requisitos, arquitectura, modelo ni contratos.
+
+### 1.1.0 — 2026-08-03
+
+- Enmienda aprobada: se añadió TASK-003 para crear `App.xaml` y
+  `App.xaml.cs`, necesarios para compilar WPF sin abrir prematuramente la
+  ventana principal.
+- Las tareas posteriores se renumeraron y el DAG se actualizó; ningún contrato,
+  criterio, componente o entidad cambió.
+- El SDK .NET 10.0.302 x64 ya está disponible para validar la implementación.
+
+### 1.0.0 — 2026-08-03
+
+- Gate 3 aprobado por el responsable del proyecto.
+- TASK-001 completada con la solución vacía y reglas comunes para .NET 10,
+  C# 14, Windows x64, nullable y analizadores estrictos.
+- La validación con `dotnet` queda pendiente de disponer del SDK .NET 10; el
+  equipo solo tiene instalado el runtime .NET 8.
+
+## Legend
+
+- `[S]`: menos de una hora.
+- `[M]`: entre una y tres horas; alcance limitado a una sesión.
+- `[P]`: paralelizable cuando sus dependencias estén completas.
+
+
+
+
+

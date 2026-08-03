@@ -1,0 +1,20 @@
+# .NET build output
+**/bin/
+**/obj/
+artifacts/
+
+# Test and benchmark output
+TestResults/
+*.trx
+BenchmarkDotNet.Artifacts/
+
+# Visual Studio and local user state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Package output
+*.nupkg
+*.snupkg
