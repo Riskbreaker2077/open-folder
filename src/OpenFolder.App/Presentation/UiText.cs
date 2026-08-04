@@ -11,7 +11,7 @@ public static class UiText
             RuntimeState.Starting => "Iniciando…",
             RuntimeState.Sharing => "Compartiendo",
             RuntimeState.Stopped => "Detenido",
-            RuntimeState.NoPrivateNetwork => "Error — sin red privada",
+            RuntimeState.NoPrivateNetwork => "Sin red local compatible",
             RuntimeState.Error => "Error",
             _ => "Estado desconocido",
         };
@@ -31,7 +31,7 @@ public static class UiText
             "Engine.ConfigRejected" =>
                 "No se pudo preparar el servicio con una configuración segura.",
             "Engine.PortUnavailable" =>
-                "No hay un puerto disponible en todas las redes privadas.",
+                "No hay un puerto disponible en todas las redes locales seleccionadas.",
             "Engine.StartTimeout" =>
                 "El servicio no respondió dentro del tiempo permitido.",
             "Engine.Exited" =>
@@ -41,7 +41,7 @@ public static class UiText
             "Engine.OwnershipUnverified" =>
                 "No se pudo comprobar de forma segura un servicio anterior.",
             "Network.NoPrivateInterface" =>
-                "Conecta el computador a una red marcada como privada en Windows.",
+                "Conecta el computador a una red local compatible.",
             "Files.NameConflict" =>
                 "Ya existe un elemento con ese nombre.",
             "Files.InvalidName" =>

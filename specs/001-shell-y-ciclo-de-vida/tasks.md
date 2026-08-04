@@ -463,7 +463,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-E6.
   - Depends on: TASK-060
 
-- [ ] **TASK-066** [S] Actualizar el texto visible de red incompatible
+- [x] **TASK-066** [S] Actualizar el texto visible de red incompatible
   - Files: `src/OpenFolder.App/Presentation/UiText.cs`
   - Depends on: TASK-065
   - Satisfies: AC-E6.
