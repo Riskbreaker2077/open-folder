@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using OpenFolder.App.Presentation;
 using OpenFolder.Core.Files;
 using OpenFolder.Core.Runtime;
@@ -39,7 +40,8 @@ public sealed class MainWindowTests
                 new Uri("http://clase.local:8080/"),
                 new Uri("http://192.168.1.20:8080/"),
                 [],
-                AliasStatus.Published);
+                AliasStatus.Published,
+                new Uri("http://aula-docente:8080/"));
             var viewModel = new MainViewModel(
                 sharing,
                 new SharedFolderCatalog(root),
@@ -50,6 +52,12 @@ public sealed class MainWindowTests
             window.Show();
 
             Assert.IsTrue(window.IsVisible);
+            var computerAddress = Assert.IsInstanceOfType<TextBox>(
+                window.FindName("ComputerNameAddressBox"));
+            Assert.IsTrue(computerAddress.IsReadOnly);
+            Assert.AreEqual(
+                "http://aula-docente:8080/",
+                computerAddress.Text);
             window.Close();
         }
         finally

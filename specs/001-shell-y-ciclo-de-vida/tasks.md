@@ -559,7 +559,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-080
   - Satisfies: AC-7 durante todo el ciclo de vida.
 
-- [ ] **TASK-082** [S] Escribir prueba visual de dirección no editable
+- [x] **TASK-082** [S] Escribir prueba visual de dirección no editable
   - Files: `tests/OpenFolder.IntegrationTests/App/MainWindowTests.cs`
   - Tests: AC-7.
   - Depends on: TASK-081
