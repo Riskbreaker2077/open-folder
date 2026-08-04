@@ -519,7 +519,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Files: `tasks.md`, `decision-log.md`
   - Depends on: TASK-074
 
-- [ ] **TASK-076** [S] Escribir pruebas del constructor de hostname
+- [x] **TASK-076** [S] Escribir pruebas del constructor de hostname
   - Files:
     `tests/OpenFolder.Core.Tests/Networking/ComputerNameAddressTests.cs`
   - Tests: AC-7 y AC-E11.
