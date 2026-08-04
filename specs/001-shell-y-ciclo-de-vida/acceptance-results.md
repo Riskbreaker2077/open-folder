@@ -1,7 +1,7 @@
 # Resultados de aceptación — shell y ciclo de vida
 
 Status: Ready for human execution
-Version: 0.2.0
+Version: 0.3.0
 Last updated: 2026-08-04
 
 Este documento guía la primera prueba humana de Open Folder. La evidencia
@@ -42,7 +42,9 @@ actives port forwarding y comparte únicamente material no sensible.
    anunciadas.
 3. Comprueba que existe
    `Documentos\Open Folder\Compartidos`.
-4. Copia la dirección IP mostrada y ábrela desde una tablet en la misma LAN.
+4. Prueba primero la dirección **Nombre del equipo** y después la dirección IP
+   desde una tablet en la misma LAN. La IP debe seguir funcionando aunque el
+   nombre no resuelva.
 5. Agrega un archivo con el botón **Agregar archivos** y otro mediante
    arrastrar y soltar. Comprueba desde la tablet que ambos se listan y descargan.
 6. Crea una carpeta, ábrela, renombra un elemento con `F2` y prueba eliminarlo
@@ -66,7 +68,7 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-4 copiar por drag-and-drop | Copia transaccional y ventana | Paso 5 | Pendiente |
 | AC-5 progreso/cancelación | `CopyOperationTests` | Copiar un archivo grande y cancelar | Pendiente |
 | AC-6 organización local | Catálogo, mutaciones y Papelera | Paso 6 | Pendiente |
-| AC-7 direcciones visibles | ViewModel y reconciliación | Pasos 2 y 4 | Pendiente |
+| AC-7 direcciones visibles | Alias, hostname, IP y reconciliación | Pasos 2 y 4 | Smoke hostname/IP aprobado; tablet pendiente |
 | AC-8 alias persistente | Settings y ViewModel | Pasos 7 y 10 | Pendiente |
 | AC-9 puerto alternativo | Selección de puerto | Ocupar 8080 antes de abrir y revisar la URI | Pendiente |
 | AC-10 control manual | Estado y reconciliación | Paso 8 | Pendiente |
@@ -86,18 +88,20 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-E8 fallo de almacenamiento | Fault injection | Automática; manual opcional | Pendiente |
 | AC-E9 settings corruptos | `SettingsStoreTests` | Opcional: invalidar settings | Pendiente |
 | AC-E10 motor huérfano | Lease y recuperación | Automática; manual opcional | Pendiente |
+| AC-E11 hostname inválido | Constructor y degradación | Automática; manual opcional | Aprobado automático |
 | AC-NF1 inicio | 100 ciclos, umbral aprobado | Observar tiempo de apertura | Pendiente |
 | AC-NF2 interfaz | 1.000 elementos/100 interacciones | Navegar carpeta grande | Pendiente |
 | AC-NF3 concurrencia | 30 descargas de 10 MB | Repetir con tablets disponibles | Pendiente |
 
 ## Evidencia automatizada del 2026-08-04
 
-- Suite completa: 143 pruebas superadas, 0 fallidas y 2 omitidas por
+- Suite completa: 155 pruebas superadas, 0 fallidas y 2 omitidas por
   condiciones explícitas del entorno.
 - Smoke test del portable sobre `Estofadito 4`, perfil Windows **Público**:
-  apareció la advertencia, la ventana principal quedó visible, HFS escuchó
-  exclusivamente en `10.186.222.44:8080` y respondió HTTP 200. La aplicación y
-  el motor cerraron limpiamente al terminar la prueba.
+  apareció la advertencia, la ventana mostró `http://camilo:8080/`, HFS escuchó
+  exclusivamente en `10.186.222.44:8080` y tanto el hostname como la IP
+  respondieron HTTP 200. La aplicación y el motor cerraron limpiamente al
+  terminar la prueba.
 - Rendimiento opt-in: 3 de 3 pruebas superadas.
 - Inicio: 100 ciclos cumplieron el umbral de AC-NF1.
 - Interfaz: 1.000 elementos y 100 interacciones cumplieron AC-NF2.

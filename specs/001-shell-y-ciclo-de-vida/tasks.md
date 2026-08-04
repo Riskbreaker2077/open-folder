@@ -571,7 +571,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-082
   - Satisfies: AC-7.
 
-- [ ] **TASK-084** [M] Validar y republicar el portable con hostname
+- [x] **TASK-084** [M] Validar y republicar el portable con hostname
   - Files: `acceptance-results.md` y artefactos ignorados bajo
     `artifacts/human-test/`
   - Depends on: TASK-072, TASK-083
