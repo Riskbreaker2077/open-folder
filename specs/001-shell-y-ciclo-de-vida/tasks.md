@@ -404,7 +404,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-NF1, AC-NF2.
   - Depends on: TASK-046, TASK-052
 
-- [ ] **TASK-054** [M] Optimizar únicamente los cuellos medidos
+- [x] **TASK-054** [M] Optimizar únicamente los cuellos medidos
   - Files: máximo dos archivos de producción identificados por TASK-053 y
     `specs/001-shell-y-ciclo-de-vida/decision-log.md`
   - Registra medición antes/después; no cambia contratos.

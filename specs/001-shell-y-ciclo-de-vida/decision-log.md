@@ -21,3 +21,18 @@
 - Modelo aprobado y contratos v1.0.0 marcados `LOCKED`.
 - Se habilita la Fase 3; cualquier cambio posterior de contrato requiere una
   enmienda SDD antes de modificar código.
+
+## 2026-08-04 — TASK-054: evaluación de rendimiento
+
+- La suite de rendimiento se ejecutó en Release con .NET SDK 10.0.302 y el
+  artefacto HFS 3.2.2 fijado.
+- Inicio: la prueba de 100 ciclos cumplió AC-NF1 (al menos 95 de 100 ciclos por
+  debajo de 5 segundos); duración total de la prueba: 3 min 51 s.
+- Interfaz: la carga de 1.000 elementos y al menos 95 de 100 interacciones
+  cumplieron los límites de 5 segundos y 200 ms de AC-NF2; duración total de la
+  prueba: 668 ms.
+- Descargas: 30 clientes descargaron simultáneamente 10 MB cada uno sin errores
+  del servidor; duración total de la prueba: 2 s.
+- No se identificó un cuello que incumpliera los umbrales aprobados. Por tanto,
+  no se modificó código de producción; la medición posterior no aplica y se
+  conserva esta línea base para detectar regresiones.
