@@ -1,7 +1,7 @@
 # Resultados de aceptación — shell y ciclo de vida
 
 Status: Ready for human execution
-Version: 0.1.0
+Version: 0.2.0
 Last updated: 2026-08-04
 
 Este documento guía la primera prueba humana de Open Folder. La evidencia
@@ -18,8 +18,9 @@ hasta probar el programa en un computador del profesor y al menos una tablet.
 - El portable es autocontenido: no requiere instalar .NET.
 - No es todavía el instalador final ni una release firmada.
 
-Antes de probar, conecta el computador y las tablets a la misma LAN y verifica
-que el perfil de Windows sea **Privado**. No abras puertos en el router, no
+Antes de probar, conecta el computador y las tablets a la misma LAN. Open Folder
+admite perfiles de Windows **Privado** y **Público**; en una red Pública muestra
+una advertencia adicional antes de compartir. No abras puertos en el router, no
 actives port forwarding y comparte únicamente material no sensible.
 
 ## Registro de ambientes
@@ -30,13 +31,15 @@ actives port forwarding y comparte únicamente material no sensible.
 | Profesor 2 | Windows 11 x64 | No aplica | Pendiente | Pendiente |
 | Tablet 1 | Pendiente | Chrome/Edge | Misma LAN | Pendiente |
 | Tablet 2 | Pendiente | Safari u otro | Misma LAN | Pendiente |
+| Smoke local | Windows build 26200 x64 | HTTP local | `Estofadito 4`, Pública | Aprobado |
 
 ## Recorrido humano principal
 
 1. Ejecuta `OpenFolder.exe` y acepta el aviso de HTTP solo si usarás material de
    clase no sensible.
 2. Confirma que la ventana aparece con **Compartiendo** o, si no hay una red
-   privada, con **Error — sin red** y sin direcciones anunciadas.
+   local compatible, con **Sin red local compatible** y sin direcciones
+   anunciadas.
 3. Comprueba que existe
    `Documentos\Open Folder\Compartidos`.
 4. Copia la dirección IP mostrada y ábrela desde una tablet en la misma LAN.
@@ -69,7 +72,7 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-10 control manual | Estado y reconciliación | Paso 8 | Pendiente |
 | AC-11 cierre controlado | Lifecycle y EngineGroup | Paso 10 | Pendiente |
 | AC-12 solo lectura remoto | Matriz E2E HFS | Descargar; no debe haber controles de escritura | Pendiente |
-| AC-13 orientación de red | Estados de error | Probar con perfil Público y leer la orientación | Pendiente |
+| AC-13 orientación de red | Selección Público/Privado y advertencia | Probar en una segunda red Pública/Privada | Smoke Público aprobado; humano pendiente |
 | AC-14 aviso de HTTP | Bootstrap y ventana | Paso 1 | Pendiente |
 | AC-15 conflictos | Servicios de copia/renombrado | Usar un nombre existente | Pendiente |
 | AC-16 cierre durante copia | Ventana y cancelación | Cerrar durante una copia grande | Pendiente |
@@ -78,7 +81,7 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-E3 alias inválido | Validación y ViewModel | Probar vacío, mayúsculas y guion final | Pendiente |
 | AC-E4 Papelera no disponible | Contrato de mutación | Automática; manual opcional | Pendiente |
 | AC-E5 escape por enlace | Confinamiento adversarial | Automática; manual opcional | Pendiente |
-| AC-E6 sin red privada | Bootstrap y reconciliación | Paso 2 con perfil Público/sin LAN | Pendiente |
+| AC-E6 sin red compatible | Bootstrap y reconciliación | Paso 2 sin LAN compatible | Automatizada; humano pendiente |
 | AC-E7 copia recursiva | Copia y confinamiento | Arrastrar Compartidos dentro de sí misma | Pendiente |
 | AC-E8 fallo de almacenamiento | Fault injection | Automática; manual opcional | Pendiente |
 | AC-E9 settings corruptos | `SettingsStoreTests` | Opcional: invalidar settings | Pendiente |
@@ -89,10 +92,12 @@ actives port forwarding y comparte únicamente material no sensible.
 
 ## Evidencia automatizada del 2026-08-04
 
-- Suite completa: 140 pruebas superadas, 0 fallidas y 3 omitidas por
+- Suite completa: 143 pruebas superadas, 0 fallidas y 2 omitidas por
   condiciones explícitas del entorno.
-- Smoke test del portable: la ventana principal se mostró, respondió y cerró
-  limpiamente sin registrar un nuevo crash de .NET.
+- Smoke test del portable sobre `Estofadito 4`, perfil Windows **Público**:
+  apareció la advertencia, la ventana principal quedó visible, HFS escuchó
+  exclusivamente en `10.186.222.44:8080` y respondió HTTP 200. La aplicación y
+  el motor cerraron limpiamente al terminar la prueba.
 - Rendimiento opt-in: 3 de 3 pruebas superadas.
 - Inicio: 100 ciclos cumplieron el umbral de AC-NF1.
 - Interfaz: 1.000 elementos y 100 interacciones cumplieron AC-NF2.

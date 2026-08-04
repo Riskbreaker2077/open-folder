@@ -468,7 +468,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-065
   - Satisfies: AC-E6.
 
-- [ ] **TASK-067** [M] Validar suite y smoke test sobre perfil Público
+- [x] **TASK-067** [M] Validar suite y smoke test sobre perfil Público
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Depends on: TASK-064, TASK-066, TASK-070
   - Satisfies: evidencia automatizada y local de AC-13/AC-E6.
