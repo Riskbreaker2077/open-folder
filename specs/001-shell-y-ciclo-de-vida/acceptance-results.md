@@ -89,8 +89,10 @@ actives port forwarding y comparte únicamente material no sensible.
 
 ## Evidencia automatizada del 2026-08-04
 
-- Suite completa: 139 pruebas superadas, 0 fallidas y 3 omitidas por
+- Suite completa: 140 pruebas superadas, 0 fallidas y 3 omitidas por
   condiciones explícitas del entorno.
+- Smoke test del portable: la ventana principal se mostró, respondió y cerró
+  limpiamente sin registrar un nuevo crash de .NET.
 - Rendimiento opt-in: 3 de 3 pruebas superadas.
 - Inicio: 100 ciclos cumplieron el umbral de AC-NF1.
 - Interfaz: 1.000 elementos y 100 interacciones cumplieron AC-NF2.
@@ -101,4 +103,3 @@ actives port forwarding y comparte únicamente material no sensible.
 Para cada problema anota: paso, resultado esperado, resultado observado,
 Windows/tablet/navegador, perfil de red y una captura si aporta contexto. No
 incluyas rutas completas, nombres sensibles ni contenido de archivos.
-
