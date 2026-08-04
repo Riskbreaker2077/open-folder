@@ -483,7 +483,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-13; evita que una interfaz física conectada quede `Unknown`.
   - Depends on: TASK-060
 
-- [ ] **TASK-070** [M] Corregir interoperabilidad con Network List Manager
+- [x] **TASK-070** [M] Corregir interoperabilidad con Network List Manager
   - Files:
     `src/OpenFolder.App/Windows/Networking/NetworkProfileInterop.cs`
   - Contract: `contracts/network-addressing.md`
