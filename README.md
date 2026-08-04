@@ -7,11 +7,32 @@ navegador, mediante una dirección de intranet fácil de escribir.
 
 ## Estado
 
-La constitución 1.0.0 está aprobada y el **Gate 0 está completo**. El proyecto
-está listo para iniciar la Fase 1 del proceso Spec-Driven Development (SDD):
-presentar y corregir supuestos antes de redactar la primera especificación.
+La constitución 1.0.0 y los Gates 0–3 están aprobados. La primera feature,
+**ventana inicial y ciclo de vida del servicio**, está implementada y lista para
+aceptación humana en Windows 10/11 x64.
 
-Todavía no se ha iniciado la implementación.
+La suite automatizada compila con .NET 10 y valida el shell WPF, operaciones de
+archivos, confinamiento de rutas, HFS 3.2.2, red, ciclo de vida y rendimiento.
+La interfaz web definitiva, el instalador final y la firma de código siguen
+fuera del alcance de esta feature.
+
+## Probar el programa
+
+El paquete local autocontenido se genera en
+`artifacts/human-test/open-folder/OpenFolder.exe`. Para reconstruirlo:
+
+```powershell
+dotnet publish src/OpenFolder.App/OpenFolder.App.csproj `
+  --configuration Release `
+  --runtime win-x64 `
+  --self-contained true `
+  --output artifacts/human-test/open-folder
+```
+
+Conecta el computador y las tablets a la misma red, configura el perfil de
+Windows como **Privado** y sigue
+`specs/001-shell-y-ciclo-de-vida/acceptance-results.md`. No configures
+port forwarding ni compartas datos sensibles.
 
 ## Principios del producto
 
