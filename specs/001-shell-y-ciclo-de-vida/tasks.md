@@ -1,7 +1,8 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
-Status: In progress — Gate 3 passed; amendment 1 approved
-Version: 1.5.0
+Status: Gate 3 passed; amendment 1 approved; Gate 5 documental completo
+  (TASK-056/057), pendiente de aprobación del responsable
+Version: 1.7.0
 Last updated: 2026-08-04
 
 ## Plan reference
@@ -577,13 +578,29 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-072, TASK-083
   - Satisfies: evidencia local de AC-7 y AC-E11.
 
-- [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
+- [x] **TASK-085** [S] Escribir prueba de detección de conflicto de nombres
+  - Files: `tests/OpenFolder.IntegrationTests/App/MainWindowTests.cs`
+  - Tests: AC-15.
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-084
+  - Regression 2026-08-04: la prueba manual del recorrido humano encontró que
+    `CopyPathsAsync` nunca detectaba conflictos de nombre y usaba siempre
+    `CopyConflictPolicy.KeepBoth` en silencio, sin ofrecer el diálogo exigido
+    por AC-15.
+
+- [x] **TASK-086** [S] Mostrar diálogo de conflicto con Cancelar como predeterminado
+  - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml.cs`
+  - Contract: `contracts/file-operations.md`
+  - Depends on: TASK-085
+  - Satisfies: AC-15.
+
+- [x] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Registra Windows 10/11, navegadores de tablets, alias/IP y AC-1 a AC-NF3.
   - Depends on: TASK-068
   - Satisfies: evidencia manual de las historias primaria y secundarias.
 
-- [ ] **TASK-057** [S] Ejecutar auditoría final de drift y trazabilidad
+- [x] **TASK-057** [S] Ejecutar auditoría final de drift y trazabilidad
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`
   - Comprueba cada MUST contra prueba, implementación, contrato y resultado.
   - Depends on: TASK-056
@@ -633,6 +650,24 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.7.0 — 2026-08-04
+
+- TASK-056 completada: matriz manual y `acceptance-results.md` actualizados
+  con el recorrido humano completo (AC-1 a AC-16, AC-E3).
+- TASK-057 completada: auditoría de trazabilidad en
+  `specs/001-shell-y-ciclo-de-vida/traceability.md`. 30/30 `MUST` y 1/1
+  `SHOULD` con prueba, implementación, contrato y evidencia; un drift
+  encontrado y resuelto (AC-15); ningún contrato `LOCKED` modificado.
+  Pendiente solo la aprobación del responsable del proyecto.
+
+### 1.6.0 — 2026-08-04
+
+- TASK-085/086 añadidas: la prueba manual del recorrido humano encontró que
+  AC-15 (diálogo de conflicto de nombres) nunca se mostraba — `CopyPathsAsync`
+  aplicaba siempre `KeepBoth` en silencio. Corrección con prueba primero
+  (`HasNameConflict`) y luego implementación del diálogo con `Cancelar` como
+  predeterminado, sin cambios de contrato ni de alcance.
 
 ### 1.5.0 — 2026-08-04
 

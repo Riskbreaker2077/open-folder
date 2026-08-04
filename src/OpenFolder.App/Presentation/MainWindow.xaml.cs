@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -32,6 +33,15 @@ public partial class MainWindow : Window
                 ? paths.Where(path =>
                     File.Exists(path) || Directory.Exists(path)).ToArray()
                 : [];
+    }
+
+    public static bool HasNameConflict(
+        IEnumerable<string> existingNames,
+        string candidateName)
+    {
+        ArgumentNullException.ThrowIfNull(existingNames);
+        ArgumentException.ThrowIfNullOrWhiteSpace(candidateName);
+        return existingNames.Contains(candidateName, StringComparer.OrdinalIgnoreCase);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs eventArgs)
@@ -183,9 +193,17 @@ public partial class MainWindow : Window
         {
             foreach (string path in accepted)
             {
+                string name = Path.GetFileName(
+                    Path.TrimEndingDirectorySeparator(path));
+                bool conflict = HasNameConflict(
+                    ViewModel.Items.Select(item => item.Name),
+                    name);
+                CopyConflictPolicy policy = conflict
+                    ? PromptForConflictPolicy(name)
+                    : CopyConflictPolicy.Cancel;
                 await ViewModel.CopyAsync(
                     path,
-                    CopyConflictPolicy.KeepBoth,
+                    policy,
                     copyCancellation.Token);
             }
         }
@@ -193,6 +211,76 @@ public partial class MainWindow : Window
         {
             cancelCopy = null;
         }
+    }
+
+    private CopyConflictPolicy PromptForConflictPolicy(string itemName)
+    {
+        CopyConflictPolicy policy = CopyConflictPolicy.Cancel;
+        var dialog = new Window
+        {
+            Title = "Elemento existente",
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            ResizeMode = ResizeMode.NoResize,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(20),
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = $"“{itemName}” ya existe en esta carpeta. " +
+                            "¿Qué deseas hacer?",
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 320,
+                        Margin = new Thickness(0, 0, 0, 16),
+                    },
+                },
+            },
+        };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+        var cancel = new Button
+        {
+            Content = "Cancelar",
+            IsCancel = true,
+            IsDefault = true,
+        };
+        var keepBoth = new Button
+        {
+            Content = "Conservar ambos",
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+        var replace = new Button
+        {
+            Content = "Reemplazar",
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+        cancel.Click += (_, _) =>
+        {
+            policy = CopyConflictPolicy.Cancel;
+            dialog.DialogResult = true;
+        };
+        keepBoth.Click += (_, _) =>
+        {
+            policy = CopyConflictPolicy.KeepBoth;
+            dialog.DialogResult = true;
+        };
+        replace.Click += (_, _) =>
+        {
+            policy = CopyConflictPolicy.Replace;
+            dialog.DialogResult = true;
+        };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(keepBoth);
+        buttons.Children.Add(replace);
+        ((StackPanel)dialog.Content).Children.Add(buttons);
+        dialog.ShowDialog();
+        return policy;
     }
 
     private string? PromptForText(
