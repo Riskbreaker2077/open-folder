@@ -538,7 +538,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-7 y AC-E11.
   - Depends on: TASK-077
 
-- [ ] **TASK-079** [M] Exponer la dirección del equipo en el modelo de UI
+- [x] **TASK-079** [M] Exponer la dirección del equipo en el modelo de UI
   - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`,
     `src/OpenFolder.App/Presentation/MainViewModel.cs`
   - Contract: `contracts/network-addressing.md`

@@ -65,6 +65,8 @@ public sealed class MainViewModel : ObservableObject
 
     public Uri? AliasAddress => snapshot.AliasAddress;
 
+    public Uri? ComputerNameAddress => snapshot.ComputerNameAddress;
+
     public Uri? PrimaryIpAddress => snapshot.PrimaryIpAddress;
 
     public bool IsAliasAvailable =>
@@ -290,6 +292,7 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(Snapshot));
         Notify(nameof(StatusText));
         Notify(nameof(AliasAddress));
+        Notify(nameof(ComputerNameAddress));
         Notify(nameof(PrimaryIpAddress));
         Notify(nameof(IsAliasAvailable));
         Notify(nameof(CanStop));

@@ -26,6 +26,7 @@ public sealed class RuntimeSnapshot
         Uri? primaryIpAddress,
         IReadOnlyList<Uri> alternativeAddresses,
         AliasStatus aliasStatus,
+        Uri? computerNameAddress,
         string? lastFailure)
     {
         State = state;
@@ -33,6 +34,7 @@ public sealed class RuntimeSnapshot
         PrimaryIpAddress = primaryIpAddress;
         AlternativeAddresses = alternativeAddresses;
         AliasStatus = aliasStatus;
+        ComputerNameAddress = computerNameAddress;
         LastFailure = lastFailure;
     }
 
@@ -41,6 +43,8 @@ public sealed class RuntimeSnapshot
     public Uri? AliasAddress { get; }
 
     public Uri? PrimaryIpAddress { get; }
+
+    public Uri? ComputerNameAddress { get; }
 
     public IReadOnlyList<Uri> AlternativeAddresses { get; }
 
@@ -60,7 +64,8 @@ public sealed class RuntimeSnapshot
         Uri? aliasAddress,
         Uri primaryIpAddress,
         IEnumerable<Uri>? alternativeAddresses,
-        AliasStatus aliasStatus)
+        AliasStatus aliasStatus,
+        Uri? computerNameAddress = null)
     {
         ArgumentNullException.ThrowIfNull(primaryIpAddress);
         EnsureHttpAddress(primaryIpAddress, nameof(primaryIpAddress));
@@ -79,6 +84,13 @@ public sealed class RuntimeSnapshot
         if (aliasAddress is not null)
         {
             EnsureHttpAddress(aliasAddress, nameof(aliasAddress));
+        }
+
+        if (computerNameAddress is not null)
+        {
+            EnsureHttpAddress(
+                computerNameAddress,
+                nameof(computerNameAddress));
         }
 
         Uri[] alternatives = alternativeAddresses?.ToArray() ?? [];
@@ -101,6 +113,7 @@ public sealed class RuntimeSnapshot
             primaryIpAddress,
             new ReadOnlyCollection<Uri>(alternatives),
             aliasStatus,
+            computerNameAddress,
             lastFailure: null);
     }
 
@@ -123,6 +136,7 @@ public sealed class RuntimeSnapshot
             primaryIpAddress: null,
             Array.Empty<Uri>(),
             AliasStatus.NotApplicable,
+            computerNameAddress: null,
             failureCode);
     }
 
@@ -134,6 +148,7 @@ public sealed class RuntimeSnapshot
             primaryIpAddress: null,
             Array.Empty<Uri>(),
             AliasStatus.NotApplicable,
+            computerNameAddress: null,
             lastFailure: null);
     }
 
