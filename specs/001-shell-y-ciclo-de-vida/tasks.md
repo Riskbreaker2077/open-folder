@@ -451,7 +451,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-13.
   - Depends on: TASK-062
 
-- [ ] **TASK-064** [M] Implementar advertencia local de perfil Público
+- [x] **TASK-064** [M] Implementar advertencia local de perfil Público
   - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
     `src/OpenFolder.App/App.xaml.cs`
   - Contract: `contracts/network-addressing.md`

@@ -11,7 +11,8 @@ public sealed record BootstrapResult(
     RuntimeSnapshot Snapshot,
     AppSettings Settings,
     bool SettingsRecovered,
-    bool RequiresHttpNotice)
+    bool RequiresHttpNotice,
+    bool RequiresPublicNetworkNotice)
 {
     public bool CanCreateMainWindow => Snapshot.CanOpenMainWindow;
 }
@@ -100,6 +101,8 @@ public sealed class BootstrapCoordinator
         NetworkCandidate[] approved = diagnosticMode
             ? snapshot.ToArray()
             : NetworkSelection.SelectApproved(snapshot).ToArray();
+        bool usesPublicNetwork = approved.Any(
+            candidate => candidate.Profile == NetworkProfile.Public);
         EngineGroupResult engine = await engineGroup.StartAsync(
             settings.SharedFolder,
             settings.PreferredPort,
@@ -136,7 +139,8 @@ public sealed class BootstrapCoordinator
             runtime,
             settings,
             loaded.Status == SettingsLoadStatus.Recovered,
-            !settings.HttpNoticeAccepted);
+            !settings.HttpNoticeAccepted,
+            usesPublicNetwork);
     }
 
     private static BootstrapResult Failure(
@@ -148,6 +152,7 @@ public sealed class BootstrapCoordinator
             RuntimeSnapshot.Error(failureCode),
             settings,
             loaded.Status == SettingsLoadStatus.Recovered,
-            !settings.HttpNoticeAccepted);
+            !settings.HttpNoticeAccepted,
+            false);
     }
 }

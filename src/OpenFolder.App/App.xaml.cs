@@ -82,15 +82,28 @@ public partial class App : Application, IAsyncDisposable
         }
 
         AppSettings settings = result.Settings;
-        if (result.RequiresHttpNotice)
+        if (result.RequiresHttpNotice ||
+            result.RequiresPublicNetworkNotice)
         {
-            MessageBoxResult accepted = MessageBox.Show(
+            string notice =
                 "Open Folder comparte archivos por HTTP únicamente dentro de la " +
                 "red local. La conexión no está cifrada: comparte solo material " +
-                "de clase que no sea sensible.",
+                "de clase que no sea sensible.";
+            if (result.RequiresPublicNetworkNotice)
+            {
+                notice +=
+                    "\n\nWindows marca esta conexión como Pública. Open Folder " +
+                    "puede usarla, pero otros dispositivos conectados a la misma " +
+                    "LAN podrán intentar descargar el material compartido.";
+            }
+
+            MessageBoxResult accepted = MessageBox.Show(
+                notice,
                 "Antes de compartir",
                 MessageBoxButton.OKCancel,
-                MessageBoxImage.Information,
+                result.RequiresPublicNetworkNotice
+                    ? MessageBoxImage.Warning
+                    : MessageBoxImage.Information,
                 MessageBoxResult.Cancel);
             if (accepted != MessageBoxResult.OK)
             {
@@ -101,17 +114,21 @@ public partial class App : Application, IAsyncDisposable
                 return;
             }
 
-            settings = settings with { HttpNoticeAccepted = true };
-            SettingsSaveResult saved = await settingsStore.SaveAsync(settings);
-            if (!saved.IsSaved)
+            if (result.RequiresHttpNotice)
             {
-                var fatal = new FatalErrorDialog(saved.ErrorCode!);
-                _ = fatal.ShowDialog();
-                await lifetime.DisposeAsync();
-                lifetime = null;
-                singleInstance = null;
-                Shutdown(1);
-                return;
+                settings = settings with { HttpNoticeAccepted = true };
+                SettingsSaveResult saved =
+                    await settingsStore.SaveAsync(settings);
+                if (!saved.IsSaved)
+                {
+                    var fatal = new FatalErrorDialog(saved.ErrorCode!);
+                    _ = fatal.ShowDialog();
+                    await lifetime.DisposeAsync();
+                    lifetime = null;
+                    singleInstance = null;
+                    Shutdown(1);
+                    return;
+                }
             }
         }
 
