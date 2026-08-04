@@ -552,7 +552,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-7 en inicio y reconciliación.
   - Depends on: TASK-079
 
-- [ ] **TASK-081** [M] Integrar el hostname en inicio y cambios de red
+- [x] **TASK-081** [M] Integrar el hostname en inicio y cambios de red
   - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
     `src/OpenFolder.App/Bootstrap/NetworkReconciler.cs`
   - Contract: `contracts/network-addressing.md`

@@ -132,7 +132,10 @@ public sealed class BootstrapCoordinator
                 alias.AliasAddress,
                 engine.Snapshot.PrimaryIpAddress!,
                 engine.Snapshot.AlternativeAddresses,
-                aliasStatus);
+                aliasStatus,
+                ComputerNameAddress.Build(
+                    Environment.MachineName,
+                    engine.Lease.ExternalPort));
         }
 
         return new BootstrapResult(

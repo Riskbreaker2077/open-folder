@@ -104,7 +104,10 @@ public sealed class NetworkReconciler : IAsyncDisposable
                 started.Snapshot.AlternativeAddresses,
                 published.Status == MdnsPublishStatus.Published
                     ? AliasStatus.Published
-                    : AliasStatus.Unavailable);
+                    : AliasStatus.Unavailable,
+                ComputerNameAddress.Build(
+                    Environment.MachineName,
+                    started.Lease.ExternalPort));
             applySnapshot(snapshot);
             return snapshot;
         }
