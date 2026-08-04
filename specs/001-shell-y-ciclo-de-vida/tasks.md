@@ -525,7 +525,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-7 y AC-E11.
   - Depends on: TASK-075
 
-- [ ] **TASK-077** [S] Implementar la dirección automática del equipo
+- [x] **TASK-077** [S] Implementar la dirección automática del equipo
   - Files:
     `src/OpenFolder.Core/Networking/ComputerNameAddress.cs`
   - Contract: `contracts/network-addressing.md`
