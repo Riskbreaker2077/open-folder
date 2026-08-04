@@ -1,7 +1,7 @@
 # Ventana inicial y ciclo de vida del servicio
 
-Status: Approved — Gate 1 passed; amendment 1 approved
-Version: 1.1.0
+Status: Approved — Gate 1 passed; amendments 1–2 approved
+Version: 1.2.0
 Last updated: 2026-08-04
 
 ## Overview
@@ -57,6 +57,8 @@ material desde el navegador sin instalar una aplicación.
 - Copiar el contenido arrastrado; nunca mover el original implícitamente.
 - Mostrar estados y errores en español.
 - Mantener una dirección IP utilizable cuando el alias local no se resuelva.
+- Mostrar además una dirección automática y no editable basada en el nombre del
+  equipo cuando Windows proporcione un nombre válido.
 - Admitir interfaces locales elegibles con perfil Windows `Private` o `Public`;
   advertir al profesor cuando comparta sobre un perfil `Public`.
 - Conservar los archivos y preferencias entre aperturas.
@@ -126,10 +128,11 @@ antes de enviar el elemento a la Papelera de Windows.
 
 Dado que el servicio está compartiendo,
 cuando el profesor observa la barra superior,
-entonces ve el alias activo, la dirección HTTP completa, la dirección IP de
-respaldo y una acción para copiar cada dirección. Si hay varias redes privadas
-activas, la barra muestra una dirección principal y permite desplegar todas las
-alternativas utilizables.
+entonces ve el alias activo cuando esté disponible, una dirección automática
+basada en el nombre del equipo, la dirección IP de respaldo y una acción para
+copiar cada dirección. La dirección del equipo no es editable ni sustituye la
+IP. Si hay varias redes compatibles activas, la barra muestra una dirección IP
+principal y permite desplegar todas las alternativas utilizables.
 
 ### AC-8: Alias válido y persistente [MUST]
 
@@ -276,6 +279,14 @@ perteneciente a Open Folder,
 entonces lo detiene antes de iniciar uno nuevo. Si no puede verificar su
 pertenencia, no lo termina y muestra un error de inicio.
 
+### AC-E11: Nombre del equipo no utilizable [MUST]
+
+Dado que Windows no proporciona un nombre de equipo válido para una URI HTTP,
+cuando se construye el conjunto de direcciones,
+entonces se omite únicamente la dirección basada en el equipo, se conservan la
+IP y el alias disponible, y el servicio continúa compartiendo sin inventar ni
+persistir otro nombre.
+
 ### AC-NF1: Tiempo de inicio [MUST]
 
 Dado un computador con Windows 10/11 de 64 bits, procesador de cuatro núcleos,
@@ -355,6 +366,13 @@ remotas, historial de descargas ni límites avanzados de ancho de banda.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.2.0 — 2026-08-04
+
+- Enmienda 2 aprobada por el responsable del proyecto.
+- AC-7 incorpora una dirección automática y no editable basada en el nombre de
+  Windows, sin desplazar la IP obligatoria ni el alias opcional.
+- AC-E11 define la degradación segura cuando el nombre no puede formar una URI.
 
 ### 1.1.0 — 2026-08-04
 

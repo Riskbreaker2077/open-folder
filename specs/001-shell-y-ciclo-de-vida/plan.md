@@ -1,12 +1,12 @@
 # Plan técnico: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendment 1 approved
-Version: 1.1.0
+Status: Approved — Gate 2 passed; amendments 1–2 approved
+Version: 1.2.0
 Last updated: 2026-08-04
 
 ## Spec reference
 
-Implements: `specs/001-shell-y-ciclo-de-vida/spec.md` v1.1.0
+Implements: `specs/001-shell-y-ciclo-de-vida/spec.md` v1.2.0
 
 ## Architecture overview
 
@@ -61,9 +61,10 @@ solo a loopback y sin anunciarla.
 ### NetworkAddressService
 
 - Responsibility: seleccionar interfaces locales `Private` o `Public`, publicar
-  mDNS y producir direcciones principal/alternativas.
+  mDNS, obtener el nombre estándar del equipo y producir direcciones
+  principal/alternativas.
 - Location: `src/OpenFolder.App/Windows/Networking/`
-- Inputs: snapshot de red, alias y puerto.
+- Inputs: snapshot de red, alias, nombre del equipo y puerto.
 - Outputs: `AddressSet` y eventos de cambio.
 - AC coverage: AC-7, AC-8, AC-9, AC-13, AC-E3, AC-E6.
 
@@ -102,6 +103,7 @@ solo a loopback y sin anunciarla.
 | Escritorio | WPF, C# 14, .NET 10 LTS | Decisión constitucional; integración Windows | No |
 | Persistencia | `System.Text.Json` | Incluido, versionable y suficiente | No |
 | mDNS/DNS-SD | `dnsapi.dll` vía P/Invoke | API nativa Windows 10; vida ligada al proceso | No |
+| Nombre del equipo | `Environment.MachineName` | Valor local automático, no editable ni persistido | No |
 | Procesos | `System.Diagnostics.Process` | Identidad, salida y terminación controladas | No |
 | Papelera | API shell de Windows vía P/Invoke | No permite fallback silencioso | No |
 | Pruebas | MSTest incluido en plantilla .NET | Reduce dependencias y funciona con `dotnet test` | Solo SDK de pruebas |
@@ -146,7 +148,7 @@ Instancia única
 | AC-4 | SharedFolderService, UI | `file-operations.md`; drag/drop integration |
 | AC-5 | SharedFolderService, UI | copy progress/cancel tests |
 | AC-6 | SharedFolderService, WindowsRecycleBin | file operation tests |
-| AC-7 | NetworkAddressService, UI | `network-addressing.md`; UI test |
+| AC-7 | NetworkAddressService, UI | `network-addressing.md`; modelo y UI |
 | AC-8 | SettingsStore, NetworkAddressService | validation/persistence tests |
 | AC-9 | EngineGroup | common-port collision integration |
 | AC-10 | EngineGroup, UI | lifecycle state test |
@@ -166,6 +168,7 @@ Instancia única
 | AC-E8 | SharedFolderService | disk/permission fault injection |
 | AC-E9 | SettingsStore | corrupt-settings recovery |
 | AC-E10 | EngineGroup | lease identity matrix |
+| AC-E11 | NetworkAddressService, UI | validación de hostname y degradación |
 | AC-NF1 | BootstrapCoordinator | 100-run startup benchmark |
 | AC-NF2 | UI, SharedFolderService | 1,000-item interaction benchmark |
 | AC-NF3 | EngineGroup | 30-client download test |
@@ -191,6 +194,7 @@ Instancia única
 |---|---|---|---|---|
 | Config HFS cambia o no deniega una capacidad | Medium | High | fijar 3.2.2, checksum y fixture contractual | E2E de permisos y API |
 | Alias `.local` varía entre tablets/redes | High | Medium | API nativa, estado explícito e IP siempre visible | matriz física mDNS/IP |
+| Nombre del equipo no resuelve en una tablet | Medium | Medium | presentarlo como alternativa no garantizada y conservar IP | matriz física hostname/IP |
 | Varias instancias leen la misma raíz | Low | High | remoto solo lectura; grupo transaccional | 30 descargas y cambios locales |
 | Escape por junction/symlink o carrera | Medium | High | rechazar reparse points, canonicalizar y revalidar | pruebas adversariales |
 | Matar un proceso ajeno por PID reutilizado | Low | High | PID + hora + ruta + hash + token; fail closed | matriz de lease huérfano |
@@ -219,6 +223,13 @@ Instancia única
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.2.0 — 2026-08-04
+
+- Enmienda 2 aprobada: `NetworkAddressService` obtiene el nombre del equipo y
+  añade una URI automática no editable al `AddressSet`.
+- No se añade persistencia ni dependencia; la IP continúa siendo el respaldo
+  obligatorio y el alias mDNS conserva su comportamiento independiente.
 
 ### 1.1.0 — 2026-08-04
 

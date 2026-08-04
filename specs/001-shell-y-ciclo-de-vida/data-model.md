@@ -1,7 +1,7 @@
 # Modelo de datos: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendment 1 approved
-Version: 1.1.0
+Status: Approved — Gate 2 passed; amendments 1–2 approved
+Version: 1.2.0
 Last updated: 2026-08-04
 
 No se utiliza base de datos. Hay dos documentos JSON locales: preferencias
@@ -67,6 +67,7 @@ Objeto solo en memoria observado por la UI.
 |---|---|
 | `state` | `Starting`, `Sharing`, `Stopped`, `Error`, `NoPrivateNetwork` |
 | `aliasAddress` | URI opcional |
+| `computerNameAddress` | URI opcional, automática y no editable |
 | `primaryIpAddress` | URI opcional |
 | `alternativeAddresses` | lista de URI |
 | `aliasStatus` | `Published`, `Unavailable`, `NotApplicable` |
@@ -94,6 +95,10 @@ independiente y cierre.
 una migración amplia del estado. Desde la versión 1.1.0 significa que no existe
 una red local compatible, no que el perfil `Public` esté prohibido. La UI no
 muestra ese identificador.
+
+`computerNameAddress` se deriva en memoria de `Environment.MachineName` y del
+puerto activo. No se persiste. Si el nombre no puede representarse como host
+válido, el campo es `null` y las direcciones IP permanecen sin cambios.
 
 ## FileItem
 
@@ -129,6 +134,12 @@ incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
 silenciosamente una versión desconocida.
 
 ## Change history
+
+### 1.2.0 — 2026-08-04
+
+- `RuntimeSnapshot` añade `computerNameAddress` como URI efímera, automática y
+  no editable.
+- No cambia el esquema persistente.
 
 ### 1.1.0 — 2026-08-04
 
