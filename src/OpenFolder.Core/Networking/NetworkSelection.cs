@@ -39,7 +39,7 @@ public static class NetworkSelection
     private static bool IsApproved(NetworkCandidate candidate)
     {
         return candidate.IsUp &&
-            candidate.Profile == NetworkProfile.Private &&
+            candidate.Profile is NetworkProfile.Private or NetworkProfile.Public &&
             candidate.HasGateway &&
             candidate.Kind == NetworkInterfaceKind.Physical &&
             candidate.Metric >= 0 &&

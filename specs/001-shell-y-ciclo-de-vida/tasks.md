@@ -440,7 +440,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-13, AC-E6.
   - Depends on: TASK-060
 
-- [ ] **TASK-062** [S] Admitir perfiles Público y Privado elegibles
+- [x] **TASK-062** [S] Admitir perfiles Público y Privado elegibles
   - Files: `src/OpenFolder.Core/Networking/NetworkSelection.cs`
   - Contract: `contracts/network-addressing.md`
   - Depends on: TASK-061
