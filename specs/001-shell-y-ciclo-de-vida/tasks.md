@@ -458,7 +458,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-063
   - Satisfies: AC-13.
 
-- [ ] **TASK-065** [S] Escribir prueba del texto sin red compatible
+- [x] **TASK-065** [S] Escribir prueba del texto sin red compatible
   - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
   - Tests: AC-E6.
   - Depends on: TASK-060

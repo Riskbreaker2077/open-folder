@@ -57,12 +57,12 @@ public sealed class MainViewModelTests
     }
 
     [TestMethod]
-    public void NoPrivateNetworkShowsGuidanceWithoutAddresses()
+    public void NoCompatibleNetworkShowsGuidanceWithoutAddresses()
     {
         MainViewModel viewModel = CreateViewModel(
             RuntimeSnapshot.NoPrivateNetwork());
 
-        Assert.AreEqual("Error — sin red privada", viewModel.StatusText);
+        Assert.AreEqual("Sin red local compatible", viewModel.StatusText);
         Assert.IsNull(viewModel.AliasAddress);
         Assert.IsNull(viewModel.PrimaryIpAddress);
         Assert.IsTrue(viewModel.CanStart);
