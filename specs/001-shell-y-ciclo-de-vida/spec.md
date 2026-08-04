@@ -1,8 +1,8 @@
 # Ventana inicial y ciclo de vida del servicio
 
-Status: Approved — Gate 1 passed
-Version: 1.0.0
-Last updated: 2026-08-03
+Status: Approved — Gate 1 passed; amendment 1 approved
+Version: 1.1.0
+Last updated: 2026-08-04
 
 ## Overview
 
@@ -22,6 +22,10 @@ listo para aceptar conexiones.
   termina.
 - Integration: el servicio de transferencia viene incluido, se ejecuta sin una
   consola visible y solo admite administración desde el computador servidor.
+- Network profiles: una conexión local puede estar marcada por Windows como
+  `Private` o `Public`; ambos perfiles son utilizables si la interfaz física
+  tiene IPv4 RFC1918 y puerta de enlace. El perfil `Public` exige una advertencia
+  local antes de mostrar la ventana.
 - Scope: incluye la ventana tipo carpeta, operaciones locales básicas y control
   del ciclo de vida; excluye el diseño web definitivo y la distribución final.
 - Performance: la aplicación completa debe quedar lista en menos de 5 segundos;
@@ -53,6 +57,8 @@ material desde el navegador sin instalar una aplicación.
 - Copiar el contenido arrastrado; nunca mover el original implícitamente.
 - Mostrar estados y errores en español.
 - Mantener una dirección IP utilizable cuando el alias local no se resuelva.
+- Admitir interfaces locales elegibles con perfil Windows `Private` o `Public`;
+  advertir al profesor cuando comparta sobre un perfil `Public`.
 - Conservar los archivos y preferencias entre aperturas.
 
 ### Ask first
@@ -161,13 +167,14 @@ cuando accede a cualquier dirección publicada,
 entonces puede listar y descargar contenido, pero no puede crear, subir,
 renombrar, eliminar ni administrar archivos.
 
-### AC-13: Orientación ante bloqueo de red [SHOULD]
+### AC-13: Uso de red marcada como Pública [MUST]
 
-Dado que el servicio responde localmente pero no puede comprobarse desde la
-interfaz de red privada,
-cuando la aplicación diagnostica el problema,
-entonces informa al profesor que revise el permiso de red privada de Windows sin
-desactivar el firewall ni modificarlo automáticamente.
+Dada una interfaz física activa con IPv4 RFC1918, puerta de enlace y perfil
+Windows `Public`,
+cuando la aplicación está a punto de mostrar la ventana compartiendo,
+entonces admite la interfaz y advierte al profesor que otros dispositivos de esa
+LAN podrán descargar el material. La aplicación no modifica el firewall, el
+router ni el perfil de Windows.
 
 ### AC-14: Material no sensible [MUST]
 
@@ -230,14 +237,14 @@ cuando se intenta copiar, mostrar o servir,
 entonces se rechaza el elemento y se informa al profesor sin revelar la ruta
 interna a clientes remotos.
 
-### AC-E6: Sin red privada disponible [MUST]
+### AC-E6: Sin red local compatible [MUST]
 
-Dado que el servicio interno responde pero no existe una interfaz de red privada
-utilizable,
+Dado que el servicio interno responde pero no existe una interfaz física activa
+con perfil Windows `Private` o `Public`, IPv4 RFC1918 y puerta de enlace,
 cuando termina el arranque,
-entonces la ventana principal se abre en estado “Error — sin red”, no anuncia
+entonces la ventana principal se abre en estado “Sin red local compatible”, no anuncia
 direcciones como disponibles y cambia automáticamente a “Compartiendo” después
-de detectar y comprobar una red privada.
+de detectar y comprobar una interfaz compatible.
 
 ### AC-E7: Copia recursiva [MUST]
 
@@ -331,9 +338,10 @@ remotas, historial de descargas ni límites avanzados de ancho de banda.
 - [RESOLVED] Si existen varias redes privadas activas, ¿se muestra una dirección
   IP principal o todas? → Decisión: se muestra una principal y una sección
   desplegable con todas las alternativas utilizables.
-- [RESOLVED] ¿Qué ocurre si el servicio arranca pero no existe una red privada?
-  → Decisión: la ventana abre en estado de error sin anunciar direcciones y se
-  recupera automáticamente cuando aparece una red comprobada.
+- [RESOLVED] ¿Qué ocurre si el servicio arranca pero no existe una red local
+  compatible? → Decisión: la ventana abre en estado informativo sin anunciar
+  direcciones y se recupera automáticamente cuando aparece una interfaz
+  `Private` o `Public` que cumple los controles LAN-only.
 
 ## Gate 1
 
@@ -347,6 +355,14 @@ remotas, historial de descargas ni límites avanzados de ancho de banda.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.1.0 — 2026-08-04
+
+- Enmienda 1 aprobada por el responsable del proyecto.
+- Los perfiles Windows `Public` y `Private` son elegibles bajo los mismos
+  controles LAN-only; `Public` requiere advertencia local.
+- AC-13 y AC-E6 sustituyen la suposición errónea de que solo un perfil
+  `Private` representa una LAN válida.
 
 ### 1.0.0 — 2026-08-03
 

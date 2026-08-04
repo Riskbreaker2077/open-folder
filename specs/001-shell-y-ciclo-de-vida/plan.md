@@ -1,22 +1,22 @@
 # Plan técnico: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed
-Version: 1.0.0
-Last updated: 2026-08-03
+Status: Approved — Gate 2 passed; amendment 1 approved
+Version: 1.1.0
+Last updated: 2026-08-04
 
 ## Spec reference
 
-Implements: `specs/001-shell-y-ciclo-de-vida/spec.md` v1.0.0
+Implements: `specs/001-shell-y-ciclo-de-vida/spec.md` v1.1.0
 
 ## Architecture overview
 
 Una aplicación WPF coordina configuración, archivos, red y un grupo interno de
 procesos HFS 3. La lógica comprobable vive en `OpenFolder.Core`; la composición,
 la UI y la interoperabilidad con Windows viven en `OpenFolder.App`. Cada
-interfaz privada aprobada obtiene una instancia HFS enlazada exclusivamente a su
-IPv4, con la misma raíz y puerto. El bootstrap no crea la ventana principal
+interfaz local aprobada (`Private` o `Public`) obtiene una instancia HFS
+enlazada exclusivamente a su IPv4, con la misma raíz y puerto. El bootstrap no crea la ventana principal
 hasta verificar el motor; la única excepción funcional es el estado explícito
-`Error — sin red`, después de verificar una instancia diagnóstica HFS enlazada
+`Sin red local compatible`, después de verificar una instancia diagnóstica HFS enlazada
 solo a loopback y sin anunciarla.
 
 ## Estructura prevista
@@ -41,8 +41,8 @@ solo a loopback y sin anunciarla.
 
 ### BootstrapCoordinator
 
-- Responsibility: instancia única, preferencias, advertencia HTTP, recuperación
-  de huérfanos, arranque y decisión de mostrar UI o diálogo fatal.
+- Responsibility: instancia única, preferencias, advertencias HTTP y de perfil
+  `Public`, recuperación de huérfanos, arranque y decisión de mostrar UI o diálogo fatal.
 - Location: `src/OpenFolder.App/Bootstrap/`
 - Inputs: settings, manifest, red, carpeta y lease.
 - Outputs: `RuntimeSnapshot` inicial o error fatal.
@@ -60,8 +60,8 @@ solo a loopback y sin anunciarla.
 
 ### NetworkAddressService
 
-- Responsibility: seleccionar interfaces privadas, publicar mDNS y producir
-  direcciones principal/alternativas.
+- Responsibility: seleccionar interfaces locales `Private` o `Public`, publicar
+  mDNS y producir direcciones principal/alternativas.
 - Location: `src/OpenFolder.App/Windows/Networking/`
 - Inputs: snapshot de red, alias y puerto.
 - Outputs: `AddressSet` y eventos de cambio.
@@ -114,7 +114,8 @@ composición explícita es suficiente para este alcance.
 
 - HFS: archivo de configuración contractual, proceso hijo y GET de salud.
 - Windows DNS-SD: registro/desregistro por interfaz.
-- Windows Network List Manager: perfil privado y eventos de conectividad.
+- Windows Network List Manager: perfiles `Private`/`Public` y eventos de
+  conectividad.
 - Windows Shell: Papelera.
 - Explorer/WPF: drag-and-drop de rutas locales.
 - Sistema de archivos: settings, lease, temporales y raíz compartida.
@@ -126,11 +127,12 @@ Instancia única
   -> cargar/recuperar settings
   -> validar binario y carpeta
   -> recuperar huérfanos verificables
-  -> detectar interfaces privadas
+  -> detectar interfaces locales compatibles
   -> elegir puerto común
   -> iniciar y comprobar grupo HFS
      -> fallo: detener grupo, diálogo fatal, salir
-     -> sin red: comprobar HFS loopback, abrir "Error — sin red"
+     -> sin red: comprobar HFS loopback, abrir "Sin red local compatible"
+     -> perfil Public: mostrar advertencia local antes de abrir la ventana
      -> listo: publicar mDNS, abrir "Compartiendo"
 ```
 
@@ -194,6 +196,7 @@ Instancia única
 | Matar un proceso ajeno por PID reutilizado | Low | High | PID + hora + ruta + hash + token; fail closed | matriz de lease huérfano |
 | Colisión del puerto entre reserva y HFS | Medium | Medium | arranque de grupo transaccional y un fallback | prueba con ocupación concurrente |
 | Arranque excede 5 s con varias redes | Medium | High | procesos paralelos, health checks concurrentes, límite de interfaces | benchmark de 100 inicios |
+| Perfil `Public` contiene dispositivos no confiables | Medium | High | advertencia antes de mostrar la ventana, contenido no sensible y acceso remoto estrictamente de solo lectura | prueba de bootstrap y E2E de permisos |
 | GPL-3.0 mal cumplida al distribuir | Low | High | avisos, licencia, procedencia y oferta/código fuente aplicable | checklist de release |
 
 ## Technical out of scope
@@ -216,6 +219,14 @@ Instancia única
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.1.0 — 2026-08-04
+
+- Enmienda 1 aprobada: selección de perfiles Windows `Private` y `Public`.
+- Se mantiene el binding por IPv4 exacta, RFC1918, interfaz física y puerta de
+  enlace; no se modifican firewall, router ni port forwarding.
+- El bootstrap añade una advertencia local cuando la selección activa incluye
+  una red con perfil `Public`.
 
 ### 1.0.0 — 2026-08-03
 

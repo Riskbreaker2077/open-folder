@@ -1,8 +1,8 @@
 # Modelo de datos: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed
-Version: 1.0.0
-Last updated: 2026-08-03
+Status: Approved — Gate 2 passed; amendment 1 approved
+Version: 1.1.0
+Last updated: 2026-08-04
 
 No se utiliza base de datos. Hay dos documentos JSON locales: preferencias
 persistentes y un lease operativo recuperable.
@@ -43,7 +43,7 @@ Ubicación: `%LOCALAPPDATA%\OpenFolder\runtime\engine-lease.json`
 | `engineVersion` | string | versión fijada, inicialmente `3.2.2` |
 | `engineSha256` | string | 64 caracteres hexadecimales |
 | `externalPort` | entero | 1024–65535 |
-| `members` | lista | una entrada por interfaz privada |
+| `members` | lista | una entrada por interfaz local aprobada (`Private` o `Public`) |
 
 ### EngineMember
 
@@ -90,6 +90,11 @@ La ventana principal solo acepta el snapshot inicial `Sharing` o
 `NoPrivateNetwork`. Un snapshot `Error` durante bootstrap produce diálogo
 independiente y cierre.
 
+`NoPrivateNetwork` se conserva como identificador interno legado para evitar
+una migración amplia del estado. Desde la versión 1.1.0 significa que no existe
+una red local compatible, no que el perfil `Public` esté prohibido. La UI no
+muestra ese identificador.
+
 ## FileItem
 
 Proyección efímera de un elemento bajo la raíz.
@@ -122,3 +127,12 @@ Solo `Completed` puede promocionar el temporal al nombre visible.
 La versión inicial solo admite `schemaVersion: 1`. Una versión futura debe
 incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
 silenciosamente una versión desconocida.
+
+## Change history
+
+### 1.1.0 — 2026-08-04
+
+- Los miembros del motor pueden corresponder a perfiles Windows `Private` o
+  `Public`.
+- Se documentó la semántica compatible del estado legado
+  `NoPrivateNetwork`.
