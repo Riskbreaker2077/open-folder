@@ -490,6 +490,19 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-069
   - Satisfies: AC-13 en el inventario real de Windows.
 
+- [x] **TASK-071** [M] Verificar el alias mediante una consulta mDNS real
+  - Files:
+    `tests/OpenFolder.IntegrationTests/Windows/WindowsMdnsPublisherTests.cs`
+  - Tests: AC-7 y AC-8; una publicación solo cuenta si responde en multicast.
+  - Depends on: TASK-038
+
+- [ ] **TASK-072** [M] Corregir el registro nativo del host `.local`
+  - Files:
+    `src/OpenFolder.App/Windows/Networking/DnsServiceInterop.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-071
+  - Satisfies: AC-7 y AC-8 en clientes físicos de la LAN.
+
 - [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Registra Windows 10/11, navegadores de tablets, alias/IP y AC-1 a AC-NF3.
