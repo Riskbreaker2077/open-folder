@@ -124,6 +124,39 @@ public sealed class BootstrapCoordinatorTests
         Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
         Assert.AreEqual(AliasStatus.Published, result.Snapshot.AliasStatus);
         Assert.IsNotNull(result.Snapshot.AliasAddress);
+        Assert.IsFalse(result.RequiresPublicNetworkNotice);
+    }
+
+    [TestMethod]
+    public async Task PublicProfileRequiresLocalWarningBeforeWindow()
+    {
+        string engineDirectory = Path.Combine(repositoryRoot, "engines", "hfs");
+        EngineLeaseStore leaseStore = new(leasePath);
+        await using var group = new EngineGroup(
+            engineDirectory,
+            Path.Combine(testRoot, "runtime"),
+            leaseStore);
+        NetworkCandidate publicLoopback = LoopbackCandidate() with
+        {
+            Profile = NetworkProfile.Public,
+        };
+        var bootstrap = new BootstrapCoordinator(
+            new SettingsStore(settingsPath, documents),
+            leaseStore,
+            group,
+            engineDirectory,
+            () => [publicLoopback],
+            (alias, port, _, _) => Task.FromResult(
+                new MdnsPublishResult(
+                    MdnsPublishStatus.Published,
+                    new Uri($"http://{alias}.local:{port}/"))),
+            diagnosticMode: true);
+
+        BootstrapResult result = await bootstrap.StartAsync();
+
+        Assert.IsTrue(result.CanCreateMainWindow);
+        Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
+        Assert.IsTrue(result.RequiresPublicNetworkNotice);
     }
 
     private BootstrapCoordinator CreateBootstrap(

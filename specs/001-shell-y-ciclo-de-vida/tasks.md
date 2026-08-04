@@ -446,7 +446,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-061
   - Satisfies: AC-13, AC-E6.
 
-- [ ] **TASK-063** [S] Escribir pruebas de advertencia de perfil Público
+- [x] **TASK-063** [S] Escribir pruebas de advertencia de perfil Público
   - Files: `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`
   - Tests: AC-13.
   - Depends on: TASK-062
