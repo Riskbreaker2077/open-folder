@@ -1,7 +1,7 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
 Status: In progress — Gate 3 passed; amendment 1 approved
-Version: 1.4.0
+Version: 1.5.0
 Last updated: 2026-08-04
 
 ## Plan reference
@@ -503,6 +503,79 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-071
   - Satisfies: AC-7 y AC-8 en clientes físicos de la LAN.
 
+## 9. Enmienda 2 — dirección automática por nombre del equipo
+
+- [x] **TASK-073** [S] Propagar la dirección del equipo a spec, plan y modelo
+  - Files: `spec.md`, `plan.md`, `data-model.md`
+  - Depends on: aprobación de impacto del 2026-08-04
+  - Satisfies: AC-7 y AC-E11 v1.2.0.
+
+- [x] **TASK-074** [S] Bloquear el contrato de dirección del equipo
+  - Files: `contracts/network-addressing.md`
+  - Depends on: TASK-073
+  - Satisfies: URI automática sin persistencia ni cambios de red.
+
+- [x] **TASK-075** [S] Registrar tareas y decisión de la enmienda
+  - Files: `tasks.md`, `decision-log.md`
+  - Depends on: TASK-074
+
+- [ ] **TASK-076** [S] Escribir pruebas del constructor de hostname
+  - Files:
+    `tests/OpenFolder.Core.Tests/Networking/ComputerNameAddressTests.cs`
+  - Tests: AC-7 y AC-E11.
+  - Depends on: TASK-075
+
+- [ ] **TASK-077** [S] Implementar la dirección automática del equipo
+  - Files:
+    `src/OpenFolder.Core/Networking/ComputerNameAddress.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-076
+  - Satisfies: AC-7 y AC-E11.
+
+- [ ] **TASK-078** [M] Escribir pruebas del snapshot y ViewModel
+  - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`,
+    `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
+  - Tests: AC-7 y AC-E11.
+  - Depends on: TASK-077
+
+- [ ] **TASK-079** [M] Exponer la dirección del equipo en el modelo de UI
+  - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`,
+    `src/OpenFolder.App/Presentation/MainViewModel.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-078
+  - Satisfies: AC-7 y AC-E11.
+
+- [ ] **TASK-080** [M] Escribir pruebas de composición del hostname
+  - Files:
+    `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`,
+    `tests/OpenFolder.IntegrationTests/E2E/NetworkRecoveryE2ETests.cs`
+  - Tests: AC-7 en inicio y reconciliación.
+  - Depends on: TASK-079
+
+- [ ] **TASK-081** [M] Integrar el hostname en inicio y cambios de red
+  - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
+    `src/OpenFolder.App/Bootstrap/NetworkReconciler.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-080
+  - Satisfies: AC-7 durante todo el ciclo de vida.
+
+- [ ] **TASK-082** [S] Escribir prueba visual de dirección no editable
+  - Files: `tests/OpenFolder.IntegrationTests/App/MainWindowTests.cs`
+  - Tests: AC-7.
+  - Depends on: TASK-081
+
+- [ ] **TASK-083** [S] Mostrar la dirección del equipo en la ventana
+  - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-082
+  - Satisfies: AC-7.
+
+- [ ] **TASK-084** [M] Validar y republicar el portable con hostname
+  - Files: `acceptance-results.md` y artefactos ignorados bajo
+    `artifacts/human-test/`
+  - Depends on: TASK-072, TASK-083
+  - Satisfies: evidencia local de AC-7 y AC-E11.
+
 - [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Registra Windows 10/11, navegadores de tablets, alias/IP y AC-1 a AC-NF3.
@@ -542,6 +615,9 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 060 -> 065 -> 066
 060 -> 069 -> 070
 {064,066,070} -> 067 -> 068 -> 056 -> 057
+073 -> 074 -> 075 -> 076 -> 077 -> 078 -> 079
+079 -> 080 -> 081 -> 082 -> 083
+{072,083} -> 084 -> 056
 ```
 
 ## Gate 3
@@ -556,6 +632,13 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.5.0 — 2026-08-04
+
+- Enmienda 2 aprobada: dirección automática y no editable basada en el nombre
+  del equipo, siempre adicional a la IP y al alias disponible.
+- Se añadieron tareas test-first para construcción, modelo, composición, UI y
+  republicación.
 
 ### 1.4.0 — 2026-08-04
 

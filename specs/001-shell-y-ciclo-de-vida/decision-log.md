@@ -50,3 +50,16 @@
   todas las restricciones LAN-only.
 - `NoPrivateNetwork` permanece como identificador interno legado; la UI usa
   “Sin red local compatible”.
+
+## 2026-08-04 — Enmienda 2: dirección por nombre del equipo
+
+- El responsable aprobó mostrar una URI automática basada en el nombre estándar
+  del computador Windows.
+- La dirección no es editable ni persistente y usa siempre el puerto externo
+  elegido por la aplicación.
+- Se presenta como alternativa dependiente de la resolución de nombres de la
+  LAN; no se promete que funcione en todos los routers o tablets.
+- La IP continúa siendo el respaldo obligatorio y el alias `.local` permanece
+  independiente.
+- No se modifica DNS, firewall, router, perfil de red ni el modelo remoto de
+  solo lectura.
