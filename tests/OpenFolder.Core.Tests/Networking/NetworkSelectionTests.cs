@@ -23,7 +23,7 @@ public sealed class NetworkSelectionTests
             valid,
             Candidate("8.8.8.8") with { InterfaceId = "public-ip" },
             Candidate("169.254.10.20") with { InterfaceId = "apipa" },
-            Candidate("10.0.0.2") with { InterfaceId = "public-profile", Profile = NetworkProfile.Public },
+            Candidate("10.0.0.2") with { InterfaceId = "unknown-profile", Profile = NetworkProfile.Unknown },
             Candidate("172.16.0.2") with { InterfaceId = "down", IsUp = false },
             Candidate("172.31.255.254") with { InterfaceId = "no-gateway", HasGateway = false },
             Candidate("10.1.1.2") with { InterfaceId = "loopback", Kind = NetworkInterfaceKind.Loopback },
@@ -36,6 +36,23 @@ public sealed class NetworkSelectionTests
 
         Assert.HasCount(1, selected);
         Assert.AreEqual(valid, selected[0]);
+    }
+
+    [TestMethod]
+    public void SelectApprovedAcceptsPrivateAndPublicProfiles()
+    {
+        NetworkCandidate privateProfile = Candidate("192.168.1.20");
+        NetworkCandidate publicProfile = Candidate("10.186.222.44") with
+        {
+            Profile = NetworkProfile.Public,
+        };
+
+        IReadOnlyList<NetworkCandidate> selected =
+            NetworkSelection.SelectApproved([privateProfile, publicProfile]);
+
+        Assert.HasCount(2, selected);
+        CollectionAssert.Contains(selected.ToArray(), privateProfile);
+        CollectionAssert.Contains(selected.ToArray(), publicProfile);
     }
 
     [TestMethod]

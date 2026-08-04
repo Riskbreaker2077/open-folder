@@ -435,7 +435,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Files: `tasks.md`, `decision-log.md`
   - Depends on: TASK-059
 
-- [ ] **TASK-061** [S] Escribir pruebas de selección del perfil Público
+- [x] **TASK-061** [S] Escribir pruebas de selección del perfil Público
   - Files: `tests/OpenFolder.Core.Tests/Networking/NetworkSelectionTests.cs`
   - Tests: AC-13, AC-E6.
   - Depends on: TASK-060
