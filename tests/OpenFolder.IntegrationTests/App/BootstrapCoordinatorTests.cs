@@ -124,6 +124,11 @@ public sealed class BootstrapCoordinatorTests
         Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
         Assert.AreEqual(AliasStatus.Published, result.Snapshot.AliasStatus);
         Assert.IsNotNull(result.Snapshot.AliasAddress);
+        Assert.AreEqual(
+            ComputerNameAddress.Build(
+                Environment.MachineName,
+                result.Snapshot.PrimaryIpAddress!.Port),
+            result.Snapshot.ComputerNameAddress);
         Assert.IsFalse(result.RequiresPublicNetworkNotice);
     }
 

@@ -545,7 +545,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-078
   - Satisfies: AC-7 y AC-E11.
 
-- [ ] **TASK-080** [M] Escribir pruebas de composición del hostname
+- [x] **TASK-080** [M] Escribir pruebas de composición del hostname
   - Files:
     `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`,
     `tests/OpenFolder.IntegrationTests/E2E/NetworkRecoveryE2ETests.cs`
