@@ -50,6 +50,9 @@ public sealed class MainViewModelTests
 
         Assert.AreEqual("Compartiendo", viewModel.StatusText);
         Assert.AreEqual("http://clase.local:8080/", viewModel.AliasAddress!.AbsoluteUri);
+        Assert.AreEqual(
+            "http://aula-docente:8080/",
+            viewModel.ComputerNameAddress!.AbsoluteUri);
         Assert.AreEqual("http://192.168.1.20:8080/", viewModel.PrimaryIpAddress!.AbsoluteUri);
         Assert.HasCount(1, viewModel.AlternativeAddresses);
         Assert.IsTrue(viewModel.IsAliasAvailable);
@@ -64,6 +67,7 @@ public sealed class MainViewModelTests
 
         Assert.AreEqual("Sin red local compatible", viewModel.StatusText);
         Assert.IsNull(viewModel.AliasAddress);
+        Assert.IsNull(viewModel.ComputerNameAddress);
         Assert.IsNull(viewModel.PrimaryIpAddress);
         Assert.IsTrue(viewModel.CanStart);
     }
@@ -115,7 +119,8 @@ public sealed class MainViewModelTests
             new Uri("http://clase.local:8080/"),
             new Uri("http://192.168.1.20:8080/"),
             [new Uri("http://10.0.0.20:8080/")],
-            AliasStatus.Published);
+            AliasStatus.Published,
+            new Uri("http://aula-docente:8080/"));
     }
 
     private sealed class RecordingRecycleBin : IRecycleBin

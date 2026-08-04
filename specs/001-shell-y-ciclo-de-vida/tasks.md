@@ -532,7 +532,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-076
   - Satisfies: AC-7 y AC-E11.
 
-- [ ] **TASK-078** [M] Escribir pruebas del snapshot y ViewModel
+- [x] **TASK-078** [M] Escribir pruebas del snapshot y ViewModel
   - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`,
     `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
   - Tests: AC-7 y AC-E11.

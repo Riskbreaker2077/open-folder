@@ -9,6 +9,7 @@ public sealed class RuntimeSnapshotTests
     public void SharingSnapshotExposesOnlySafeAddresses()
     {
         var alias = new Uri("http://clase.local:8080/");
+        var computerName = new Uri("http://aula-docente:8080/");
         var primary = new Uri("http://192.168.1.20:8080/");
         var alternative = new Uri("http://10.0.0.20:8080/");
 
@@ -16,10 +17,12 @@ public sealed class RuntimeSnapshotTests
             alias,
             primary,
             [alternative],
-            AliasStatus.Published);
+            AliasStatus.Published,
+            computerName);
 
         Assert.AreEqual(RuntimeState.Sharing, snapshot.State);
         Assert.AreEqual(alias, snapshot.AliasAddress);
+        Assert.AreEqual(computerName, snapshot.ComputerNameAddress);
         Assert.AreEqual(primary, snapshot.PrimaryIpAddress);
         Assert.HasCount(1, snapshot.AlternativeAddresses);
         Assert.AreEqual(alternative, snapshot.AlternativeAddresses[0]);
@@ -44,6 +47,7 @@ public sealed class RuntimeSnapshotTests
 
         Assert.AreEqual(RuntimeState.NoPrivateNetwork, snapshot.State);
         Assert.IsNull(snapshot.AliasAddress);
+        Assert.IsNull(snapshot.ComputerNameAddress);
         Assert.IsNull(snapshot.PrimaryIpAddress);
         Assert.IsEmpty(snapshot.AlternativeAddresses);
         Assert.AreEqual(AliasStatus.NotApplicable, snapshot.AliasStatus);
