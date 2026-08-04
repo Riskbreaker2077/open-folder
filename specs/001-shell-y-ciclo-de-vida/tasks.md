@@ -1,8 +1,8 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
-Status: In progress — Gate 3 passed
-Version: 1.3.0
-Last updated: 2026-08-03
+Status: In progress — Gate 3 passed; amendment 1 approved
+Version: 1.4.0
+Last updated: 2026-08-04
 
 ## Plan reference
 
@@ -418,10 +418,69 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-NF3.
   - Depends on: TASK-049, TASK-054
 
+## 8. Enmienda 1 — perfiles de red Público y Privado
+
+- [x] **TASK-058** [S] Propagar la enmienda a especificación, plan y modelo
+  - Files: `spec.md`, `plan.md`, `data-model.md`
+  - Depends on: aprobación de impacto del 2026-08-04
+  - Satisfies: AC-13 y AC-E6 v1.1.0.
+
+- [x] **TASK-059** [S] Bloquear contratos v1.1.0 enmendados
+  - Files: `contracts/network-addressing.md`,
+    `contracts/engine-lifecycle.md`, `contracts/hfs-config.md`
+  - Depends on: TASK-058
+  - Satisfies: contrato Público/Privado sin modificar firewall o router.
+
+- [x] **TASK-060** [S] Registrar tareas y decisión de la enmienda
+  - Files: `tasks.md`, `decision-log.md`
+  - Depends on: TASK-059
+
+- [ ] **TASK-061** [S] Escribir pruebas de selección del perfil Público
+  - Files: `tests/OpenFolder.Core.Tests/Networking/NetworkSelectionTests.cs`
+  - Tests: AC-13, AC-E6.
+  - Depends on: TASK-060
+
+- [ ] **TASK-062** [S] Admitir perfiles Público y Privado elegibles
+  - Files: `src/OpenFolder.Core/Networking/NetworkSelection.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-061
+  - Satisfies: AC-13, AC-E6.
+
+- [ ] **TASK-063** [S] Escribir pruebas de advertencia de perfil Público
+  - Files: `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`
+  - Tests: AC-13.
+  - Depends on: TASK-062
+
+- [ ] **TASK-064** [M] Implementar advertencia local de perfil Público
+  - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
+    `src/OpenFolder.App/App.xaml.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-063
+  - Satisfies: AC-13.
+
+- [ ] **TASK-065** [S] Escribir prueba del texto sin red compatible
+  - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
+  - Tests: AC-E6.
+  - Depends on: TASK-060
+
+- [ ] **TASK-066** [S] Actualizar el texto visible de red incompatible
+  - Files: `src/OpenFolder.App/Presentation/UiText.cs`
+  - Depends on: TASK-065
+  - Satisfies: AC-E6.
+
+- [ ] **TASK-067** [M] Validar suite y smoke test sobre perfil Público
+  - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
+  - Depends on: TASK-064, TASK-066
+  - Satisfies: evidencia automatizada y local de AC-13/AC-E6.
+
+- [ ] **TASK-068** [S] Republicar el portable enmendado
+  - Files: artefactos ignorados bajo `artifacts/human-test/`
+  - Depends on: TASK-067
+
 - [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Registra Windows 10/11, navegadores de tablets, alias/IP y AC-1 a AC-NF3.
-  - Depends on: TASK-055
+  - Depends on: TASK-068
   - Satisfies: evidencia manual de las historias primaria y secundarias.
 
 - [ ] **TASK-057** [S] Ejecutar auditoría final de drift y trazabilidad
@@ -452,7 +511,10 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 040 -> 049 -> 050
 {038,040,048} -> 051 -> 052
 {046,052} -> 053 -> 054
-{049,054} -> 055 -> 056 -> 057
+{049,054} -> 055 -> 058 -> 059 -> 060
+060 -> 061 -> 062 -> 063 -> 064
+060 -> 065 -> 066
+{064,066} -> 067 -> 068 -> 056 -> 057
 ```
 
 ## Gate 3
@@ -467,6 +529,13 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.4.0 — 2026-08-04
+
+- Enmienda 1 aprobada por el responsable: perfiles Windows `Public` y `Private`
+  son elegibles bajo los mismos controles RFC1918, interfaz física y gateway.
+- Se añadieron tareas test-first para selección, advertencia, texto visible,
+  validación y republicación.
 
 ### 1.3.0 — 2026-08-03
 

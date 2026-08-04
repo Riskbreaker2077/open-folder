@@ -36,3 +36,17 @@
 - No se identificó un cuello que incumpliera los umbrales aprobados. Por tanto,
   no se modificó código de producción; la medición posterior no aplica y se
   conserva esta línea base para detectar regresiones.
+
+## 2026-08-04 — Enmienda 1: perfiles Windows Público y Privado
+
+- El responsable indicó que limitar la operación al perfil Windows `Private`
+  fue un error de especificación y aprobó formalmente la enmienda después de
+  revisar su impacto.
+- Se admiten `Private` y `Public` solo cuando la interfaz está activa, es física,
+  tiene IPv4 RFC1918 y puerta de enlace.
+- Una selección con perfil `Public` exige advertencia local antes de mostrar la
+  ventana. No se modifica el perfil, firewall, router, UPnP ni port forwarding.
+- Se mantienen el binding por IPv4 exacta, el acceso remoto de solo lectura y
+  todas las restricciones LAN-only.
+- `NoPrivateNetwork` permanece como identificador interno legado; la UI usa
+  “Sin red local compatible”.
