@@ -473,7 +473,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-064, TASK-066, TASK-070
   - Satisfies: evidencia automatizada y local de AC-13/AC-E6.
 
-- [ ] **TASK-068** [S] Republicar el portable enmendado
+- [x] **TASK-068** [S] Republicar el portable enmendado
   - Files: artefactos ignorados bajo `artifacts/human-test/`
   - Depends on: TASK-067
 
