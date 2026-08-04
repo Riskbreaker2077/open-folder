@@ -84,6 +84,15 @@ public sealed class MainWindowTests
     }
 
     [STATestMethod]
+    public void HasNameConflictDetectsExistingNameCaseInsensitively()
+    {
+        string[] existing = ["Guia.txt", "Tareas"];
+
+        Assert.IsTrue(MainWindow.HasNameConflict(existing, "guia.txt"));
+        Assert.IsFalse(MainWindow.HasNameConflict(existing, "nuevo.txt"));
+    }
+
+    [STATestMethod]
     public void FatalSnapshotCannotConstructMainViewModelOrWindow()
     {
         string root = CreateTestRoot();
