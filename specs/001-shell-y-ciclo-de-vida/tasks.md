@@ -351,6 +351,8 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     `contracts/network-addressing.md`
   - Depends on: TASK-045
   - Satisfies: AC-4, AC-5, AC-6, AC-7, AC-10, AC-15, AC-16, AC-E4.
+  - Regression 2026-08-04: una prueba que muestra la ventana verifica que los
+    bindings de solo lectura no intenten escribir en el ViewModel.
 
 - [x] **TASK-047** [S] Escribir pruebas del diálogo fatal y cierre
   - Files: `tests/OpenFolder.IntegrationTests/App/AppLifetimeTests.cs`

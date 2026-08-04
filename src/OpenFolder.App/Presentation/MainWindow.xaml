@@ -124,7 +124,7 @@
                                 Tag="{Binding AliasAddress}"
                                 Click="OnCopyAddress"/>
                         <TextBox IsReadOnly="True"
-                                 Text="{Binding AliasAddress}"
+                                 Text="{Binding AliasAddress, Mode=OneWay}"
                                  ToolTip="Dirección sencilla para escribir en el navegador"/>
                     </DockPanel>
                 </StackPanel>
@@ -140,7 +140,7 @@
                                 Tag="{Binding PrimaryIpAddress}"
                                 Click="OnCopyAddress"/>
                         <TextBox IsReadOnly="True"
-                                 Text="{Binding PrimaryIpAddress}"/>
+                                 Text="{Binding PrimaryIpAddress, Mode=OneWay}"/>
                     </DockPanel>
                 </StackPanel>
 
@@ -257,8 +257,19 @@
                 <ProgressBar Height="5"
                              VerticalAlignment="Top"
                              Maximum="1"
-                             Value="{Binding CopyProgress}"
-                             Visibility="{Binding IsCopying}"/>
+                             Value="{Binding CopyProgress, Mode=OneWay}">
+                    <ProgressBar.Style>
+                        <Style TargetType="ProgressBar">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCopying}"
+                                             Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ProgressBar.Style>
+                </ProgressBar>
                 <TextBlock Margin="0,8,0,0"
                            Foreground="#B42318"
                            Text="{Binding ErrorMessage}"/>

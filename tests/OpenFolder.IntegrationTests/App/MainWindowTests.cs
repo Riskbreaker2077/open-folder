@@ -30,6 +30,35 @@ public sealed class MainWindowTests
     }
 
     [STATestMethod]
+    public void WindowCanBeShownWithPublishedAddresses()
+    {
+        string root = CreateTestRoot();
+        try
+        {
+            RuntimeSnapshot sharing = RuntimeSnapshot.Sharing(
+                new Uri("http://clase.local:8080/"),
+                new Uri("http://192.168.1.20:8080/"),
+                [],
+                AliasStatus.Published);
+            var viewModel = new MainViewModel(
+                sharing,
+                new SharedFolderCatalog(root),
+                new FileCopyService(root),
+                new FileMutationService(root, new NoOpRecycleBin()));
+            var window = new MainWindow(viewModel);
+
+            window.Show();
+
+            Assert.IsTrue(window.IsVisible);
+            window.Close();
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [STATestMethod]
     public void ExtractDroppedPathsAcceptsExistingFilesAndDirectoriesOnly()
     {
         string root = CreateTestRoot();
