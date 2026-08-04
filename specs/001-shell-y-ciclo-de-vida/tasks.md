@@ -564,7 +564,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Tests: AC-7.
   - Depends on: TASK-081
 
-- [ ] **TASK-083** [S] Mostrar la dirección del equipo en la ventana
+- [x] **TASK-083** [S] Mostrar la dirección del equipo en la ventana
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
   - Contract: `contracts/network-addressing.md`
   - Depends on: TASK-082
