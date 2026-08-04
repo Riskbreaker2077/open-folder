@@ -1,7 +1,7 @@
 # Contrato de red, alias y direcciones
 
-Status: LOCKED — Gate 2 passed; amendment 1 approved
-Version: 1.1.0
+Status: LOCKED — Gate 2 passed; amendments 1–2 approved
+Version: 1.2.0
 
 ## SelectInterfaces
 
@@ -47,10 +47,28 @@ Output:
 `PartiallyAvailable` y `Unavailable` mantienen las direcciones IP utilizables y
 nunca presentan el alias fallido como disponible.
 
+## BuildComputerNameAddress
+
+Input: nombre estándar del equipo Windows y puerto externo elegido.
+
+El nombre se normaliza a minúsculas y solo es utilizable si forma una única
+etiqueta DNS de 1–63 caracteres ASCII: letras, números y guiones, sin guion
+inicial ni final.
+
+Output:
+
+- `http://<computer-name>:<port>/` cuando el nombre es válido;
+- `null` cuando falta o no es válido.
+
+La dirección es automática, no editable y no se persiste. Se presenta como una
+alternativa dependiente de la resolución de nombres de la LAN; nunca sustituye
+ni oculta una dirección IP. Construirla no modifica DNS, firewall ni router.
+
 ## AddressSet
 
 ```text
 alias:    http://<alias>.local:<port>/  (opcional)
+computer: http://<computer-name>:<port>/ (opcional, no editable)
 primary:  http://<primary-ip>:<port>/
 others:   http://<other-ip>:<port>/
 ```
