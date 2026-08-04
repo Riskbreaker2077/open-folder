@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Net;
 using System.Runtime.InteropServices;
 
@@ -17,9 +16,6 @@ internal static partial class DnsServiceInterop
     internal sealed class Registration : IAsyncDisposable
     {
         private readonly RegisterComplete callback;
-        private readonly IntPtr instanceName;
-        private readonly IntPtr hostName;
-        private readonly IntPtr ipv4Address;
         private readonly IntPtr instance;
         private readonly IntPtr request;
         private TaskCompletionSource<uint>? completion;
@@ -35,29 +31,32 @@ internal static partial class DnsServiceInterop
             int interfaceIndex)
         {
             byte[] addressBytes = address.GetAddressBytes();
-            uint hostOrderAddress = BinaryPrimitives.ReadUInt32BigEndian(addressBytes);
-            instanceName = Marshal.StringToHGlobalUni(
-                "Open Folder._http._tcp.local");
-            hostName = Marshal.StringToHGlobalUni($"{alias}.local");
-            ipv4Address = Marshal.AllocHGlobal(sizeof(uint));
-            Marshal.WriteInt32(ipv4Address, unchecked((int)hostOrderAddress));
-
-            var service = new DnsServiceInstance
+            IntPtr ipv4Address = Marshal.AllocHGlobal(sizeof(uint));
+            try
             {
-                InstanceName = instanceName,
-                HostName = hostName,
-                Ipv4Address = ipv4Address,
-                Ipv6Address = IntPtr.Zero,
-                Port = checked((ushort)port),
-                Priority = 0,
-                Weight = 0,
-                PropertyCount = 0,
-                Keys = IntPtr.Zero,
-                Values = IntPtr.Zero,
-                InterfaceIndex = checked((uint)interfaceIndex),
-            };
-            instance = Marshal.AllocHGlobal(Marshal.SizeOf<DnsServiceInstance>());
-            Marshal.StructureToPtr(service, instance, fDeleteOld: false);
+                Marshal.Copy(addressBytes, 0, ipv4Address, addressBytes.Length);
+                instance = DnsServiceConstructInstance(
+                    "Open Folder._http._tcp.local",
+                    $"{alias}.local",
+                    ipv4Address,
+                    IntPtr.Zero,
+                    checked((ushort)port),
+                    0,
+                    0,
+                    0,
+                    IntPtr.Zero,
+                    IntPtr.Zero);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(ipv4Address);
+            }
+
+            if (instance == IntPtr.Zero)
+            {
+                throw new InvalidOperationException(
+                    "Windows could not construct the mDNS service instance.");
+            }
 
             callback = OnComplete;
             var registrationRequest = new DnsServiceRegisterRequest
@@ -132,10 +131,7 @@ internal static partial class DnsServiceInterop
             finally
             {
                 Marshal.FreeHGlobal(request);
-                Marshal.FreeHGlobal(instance);
-                Marshal.FreeHGlobal(ipv4Address);
-                Marshal.FreeHGlobal(hostName);
-                Marshal.FreeHGlobal(instanceName);
+                DnsServiceFreeInstance(instance);
                 GC.KeepAlive(callback);
             }
         }
@@ -158,22 +154,6 @@ internal static partial class DnsServiceInterop
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct DnsServiceInstance
-    {
-        public IntPtr InstanceName;
-        public IntPtr HostName;
-        public IntPtr Ipv4Address;
-        public IntPtr Ipv6Address;
-        public ushort Port;
-        public ushort Priority;
-        public ushort Weight;
-        public uint PropertyCount;
-        public IntPtr Keys;
-        public IntPtr Values;
-        public uint InterfaceIndex;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct DnsServiceRegisterRequest
     {
         public uint Version;
@@ -187,6 +167,21 @@ internal static partial class DnsServiceInterop
 
     [LibraryImport("dnsapi.dll")]
     private static partial uint DnsServiceRegister(IntPtr request, IntPtr cancel);
+
+    [LibraryImport(
+        "dnsapi.dll",
+        StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr DnsServiceConstructInstance(
+        string serviceName,
+        string hostName,
+        IntPtr ipv4Address,
+        IntPtr ipv6Address,
+        ushort port,
+        ushort priority,
+        ushort weight,
+        uint propertyCount,
+        IntPtr keys,
+        IntPtr values);
 
     [LibraryImport("dnsapi.dll")]
     private static partial uint DnsServiceDeRegister(IntPtr request, IntPtr cancel);

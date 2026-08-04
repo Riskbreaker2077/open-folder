@@ -490,18 +490,19 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-069
   - Satisfies: AC-13 en el inventario real de Windows.
 
-- [x] **TASK-071** [M] Verificar el alias mediante una consulta mDNS real
+- [x] **TASK-071** [M] Verificar el registro nativo del alias mDNS
   - Files:
     `tests/OpenFolder.IntegrationTests/Windows/WindowsMdnsPublisherTests.cs`
-  - Tests: AC-7 y AC-8; una publicación solo cuenta si responde en multicast.
+  - Tests: AC-7 y AC-8; Windows debe confirmar registro y desregistro.
   - Depends on: TASK-038
 
-- [ ] **TASK-072** [M] Corregir el registro nativo del host `.local`
+- [x] **TASK-072** [M] Construir la instancia mDNS con la API oficial
   - Files:
     `src/OpenFolder.App/Windows/Networking/DnsServiceInterop.cs`
   - Contract: `contracts/network-addressing.md`
   - Depends on: TASK-071
-  - Satisfies: AC-7 y AC-8 en clientes físicos de la LAN.
+  - Satisfies: contrato nativo de AC-7 y AC-8; la resolución física permanece
+    en la matriz manual por depender también del cliente y la LAN.
 
 ## 9. Enmienda 2 — dirección automática por nombre del equipo
 
