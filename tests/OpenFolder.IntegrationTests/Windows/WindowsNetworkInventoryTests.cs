@@ -30,8 +30,16 @@ public sealed class WindowsNetworkInventoryTests
         IReadOnlyList<NetworkCandidate> approved =
             NetworkSelection.SelectApproved(first);
         Assert.IsTrue(approved.All(candidate =>
-            candidate.Profile == NetworkProfile.Private &&
+            candidate.Profile is NetworkProfile.Private or NetworkProfile.Public &&
             candidate.Kind == NetworkInterfaceKind.Physical &&
             candidate.HasGateway));
+
+        NetworkCandidate[] connectedPhysical = first.Where(candidate =>
+            candidate.IsUp &&
+            candidate.Kind == NetworkInterfaceKind.Physical &&
+            candidate.HasGateway &&
+            NetworkSelection.IsRfc1918(candidate.Address)).ToArray();
+        Assert.IsTrue(connectedPhysical.All(candidate =>
+            candidate.Profile != NetworkProfile.Unknown));
     }
 }

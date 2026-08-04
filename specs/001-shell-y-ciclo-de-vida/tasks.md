@@ -470,12 +470,25 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 
 - [ ] **TASK-067** [M] Validar suite y smoke test sobre perfil Público
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
-  - Depends on: TASK-064, TASK-066
+  - Depends on: TASK-064, TASK-066, TASK-070
   - Satisfies: evidencia automatizada y local de AC-13/AC-E6.
 
 - [ ] **TASK-068** [S] Republicar el portable enmendado
   - Files: artefactos ignorados bajo `artifacts/human-test/`
   - Depends on: TASK-067
+
+- [x] **TASK-069** [S] Escribir prueba del perfil nativo de Windows
+  - Files:
+    `tests/OpenFolder.IntegrationTests/Windows/WindowsNetworkInventoryTests.cs`
+  - Tests: AC-13; evita que una interfaz física conectada quede `Unknown`.
+  - Depends on: TASK-060
+
+- [ ] **TASK-070** [M] Corregir interoperabilidad con Network List Manager
+  - Files:
+    `src/OpenFolder.App/Windows/Networking/NetworkProfileInterop.cs`
+  - Contract: `contracts/network-addressing.md`
+  - Depends on: TASK-069
+  - Satisfies: AC-13 en el inventario real de Windows.
 
 - [ ] **TASK-056** [S] Documentar matriz manual y resultados de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
@@ -514,7 +527,8 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 {049,054} -> 055 -> 058 -> 059 -> 060
 060 -> 061 -> 062 -> 063 -> 064
 060 -> 065 -> 066
-{064,066} -> 067 -> 068 -> 056 -> 057
+060 -> 069 -> 070
+{064,066,070} -> 067 -> 068 -> 056 -> 057
 ```
 
 ## Gate 3
