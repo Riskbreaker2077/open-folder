@@ -1,7 +1,7 @@
 # Contrato del motor y su ciclo de vida
 
-Status: LOCKED — Gate 2 passed
-Version: 1.0.0
+Status: LOCKED — Gate 2 passed; amendment 1 approved
+Version: 1.1.0
 
 ## Start
 
@@ -10,14 +10,14 @@ Input:
 - raíz compartida validada;
 - alias validado;
 - puerto preferido;
-- conjunto de interfaces privadas aprobadas;
+- conjunto de interfaces locales aprobadas con perfil `Private` o `Public`;
 - manifest de HFS verificado.
 
 Output:
 
 - `Started(snapshot, lease)` si cada miembro responde dentro del presupuesto;
 - `NoPrivateNetwork(snapshot)` si HFS puede validarse localmente pero no hay una
-  interfaz privada utilizable;
+  interfaz compatible. El nombre se conserva como token interno legado;
 - `Failed(code)` en cualquier otro caso.
 
 Invariantes:

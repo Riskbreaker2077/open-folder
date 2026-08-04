@@ -1,14 +1,14 @@
 # Contrato de configuración HFS 3
 
-Status: LOCKED — Gate 2 passed
-Version: 1.0.0
+Status: LOCKED — Gate 2 passed; amendment 1 approved
+Version: 1.1.0
 Pinned engine: HFS 3.2.2
 
 Cada miembro recibe un directorio de trabajo aislado y un `config.yaml`
 generado. El documento puede serializarse como JSON compatible con YAML para
 evitar concatenar o escapar texto manualmente.
 
-Cuando no existe red privada se permite una única instancia diagnóstica enlazada
+Cuando no existe una red local compatible se permite una única instancia diagnóstica enlazada
 a `127.0.0.1`. Sirve para comprobar la integridad del motor, nunca se anuncia y
 se sustituye por el grupo privado cuando aparece una red aprobada.
 
@@ -17,7 +17,7 @@ se sustituye por el grupo privado cuando aparece una red aprobada.
 | Propiedad | Valor |
 |---|---|
 | `port` | puerto externo elegido |
-| `listen_interface` | IPv4 exacta de una interfaz privada aprobada; `127.0.0.1` solo en modo diagnóstico |
+| `listen_interface` | IPv4 exacta de una interfaz aprobada (`Private` o `Public`); `127.0.0.1` solo en modo diagnóstico |
 | `open_browser_at_start` | `false` |
 | `localhost_admin` | `false` |
 | `enable_plugins` | lista vacía |
@@ -36,7 +36,8 @@ administración remota. El entorno del proceso establece `DISABLE_UPDATE=true`.
 
 - El ejecutable coincide con versión y SHA-256 del manifest.
 - La raíz existe, es una carpeta local y no es reparse point.
-- La dirección pertenece a la interfaz indicada y cumple la política privada.
+- La dirección pertenece a la interfaz indicada y cumple la política local
+  aprobada.
 - El puerto está entre 1024 y 65535.
 
 ## Validación

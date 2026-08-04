@@ -1,7 +1,7 @@
 # Contrato de red, alias y direcciones
 
-Status: LOCKED — Gate 2 passed
-Version: 1.0.0
+Status: LOCKED — Gate 2 passed; amendment 1 approved
+Version: 1.1.0
 
 ## SelectInterfaces
 
@@ -9,9 +9,14 @@ Input: snapshot de adaptadores y perfiles de red de Windows.
 
 Output: lista ordenada de interfaces aprobadas.
 
-Una interfaz es aprobada únicamente si está activa, tiene perfil `Private`,
-IPv4 RFC1918, puerta de enlace y no es loopback, túnel, virtual ni APIPA.
+Una interfaz es aprobada únicamente si está activa, tiene perfil `Private` o
+`Public`, IPv4 RFC1918, puerta de enlace y no es loopback, túnel, virtual ni
+APIPA. `DomainAuthenticated` y `Unknown` quedan fuera de esta enmienda.
 Orden: métrica ascendente, índice ascendente, IPv4 ascendente.
+
+El resultado indica además si existe al menos una interfaz seleccionada con
+perfil `Public`, para que el bootstrap muestre una advertencia local antes de
+abrir la ventana. La selección no modifica el perfil, el firewall ni el router.
 
 ## SelectPort
 
@@ -56,5 +61,6 @@ Las URI siempre incluyen el puerto elegido. No contienen rutas locales.
 
 El cambio invalida el `AddressSet`, despublica mDNS y reconcilia el grupo:
 detiene miembros retirados e inicia miembros nuevos. Solo vuelve a
-`Sharing` después de comprobar el grupo completo. Sin interfaz privada, el
-estado es `NoPrivateNetwork`.
+`Sharing` después de comprobar el grupo completo. Sin interfaz compatible, el
+estado interno legado es `NoPrivateNetwork`; la UI lo presenta como “Sin red
+local compatible”.
