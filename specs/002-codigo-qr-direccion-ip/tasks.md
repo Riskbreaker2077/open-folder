@@ -29,7 +29,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `tests/OpenFolder.Core.Tests/Presentation/QrCodeImageFactoryTests.cs`
   - Depends on: TASK-002
 
-- [ ] **TASK-004** [S] Implementar `QrCodeImageFactory`
+- [x] **TASK-004** [S] Implementar `QrCodeImageFactory`
   - Satisfies: AC-1, AC-NF1
   - Plan: `plan.md` § QrCodeImageFactory
   - Files: `src/OpenFolder.App/Presentation/QrCodeImageFactory.cs`
