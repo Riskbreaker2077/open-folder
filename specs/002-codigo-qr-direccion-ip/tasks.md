@@ -42,7 +42,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
   - Depends on: TASK-004
 
-- [ ] **TASK-006** [S] Implementar `QrCodeAddress`/`QrCodeImage`/`IsQrCodeVisible` en `MainViewModel`
+- [x] **TASK-006** [S] Implementar `QrCodeAddress`/`QrCodeImage`/`IsQrCodeVisible` en `MainViewModel`
   - Satisfies: AC-1, AC-2, AC-E1
   - Plan: `plan.md` § MainViewModel.QrCodeAddress / QrCodeImage
   - Contract: `specs/002-codigo-qr-direccion-ip/contracts/qr-code-generation.md`

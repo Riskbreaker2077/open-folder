@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows.Media;
 using OpenFolder.Core.Files;
+using OpenFolder.Core.Networking;
 using OpenFolder.Core.Runtime;
 using OpenFolder.Core.Settings;
 
@@ -68,6 +70,15 @@ public sealed class MainViewModel : ObservableObject
     public Uri? ComputerNameAddress => snapshot.ComputerNameAddress;
 
     public Uri? PrimaryIpAddress => snapshot.PrimaryIpAddress;
+
+    public Uri? QrCodeAddress =>
+        snapshot.State == RuntimeState.Sharing ? snapshot.PrimaryIpAddress : null;
+
+    public bool IsQrCodeVisible => QrCodeAddress is not null;
+
+    public ImageSource? QrCodeImage => QrCodeAddress is Uri address
+        ? QrCodeImageFactory.Create(QrModuleMatrix.FromAddress(address))
+        : null;
 
     public bool IsAliasAvailable =>
         snapshot.AliasStatus == AliasStatus.Published;
@@ -294,6 +305,9 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(AliasAddress));
         Notify(nameof(ComputerNameAddress));
         Notify(nameof(PrimaryIpAddress));
+        Notify(nameof(QrCodeAddress));
+        Notify(nameof(IsQrCodeVisible));
+        Notify(nameof(QrCodeImage));
         Notify(nameof(IsAliasAvailable));
         Notify(nameof(CanStop));
         Notify(nameof(CanStart));
