@@ -24,6 +24,7 @@ public sealed class MainViewModel : ObservableObject
     private double copyProgress;
     private bool unexpectedRestartUsed;
     private string editableAlias;
+    private ImageSource? qrCodeImage;
 
     public MainViewModel(
         RuntimeSnapshot initialSnapshot,
@@ -53,6 +54,7 @@ public sealed class MainViewModel : ObservableObject
         this.updateAlias = updateAlias;
         editableAlias = initialSnapshot.AliasAddress?.Host
             .Split('.', StringSplitOptions.RemoveEmptyEntries)[0] ?? "clase";
+        qrCodeImage = CreateQrCodeImage(initialSnapshot);
         AlternativeAddresses = new ObservableCollection<Uri>(
             initialSnapshot.AlternativeAddresses);
     }
@@ -71,14 +73,14 @@ public sealed class MainViewModel : ObservableObject
 
     public Uri? PrimaryIpAddress => snapshot.PrimaryIpAddress;
 
-    public Uri? QrCodeAddress =>
-        snapshot.State == RuntimeState.Sharing ? snapshot.PrimaryIpAddress : null;
+    public Uri? QrCodeAddress => ResolveQrCodeAddress(snapshot);
 
     public bool IsQrCodeVisible => QrCodeAddress is not null;
 
-    public ImageSource? QrCodeImage => QrCodeAddress is Uri address
-        ? QrCodeImageFactory.Create(QrModuleMatrix.FromAddress(address))
-        : null;
+    public bool IsQrCodeUnavailable =>
+        IsQrCodeVisible && qrCodeImage is null;
+
+    public ImageSource? QrCodeImage => qrCodeImage;
 
     public bool IsAliasAvailable =>
         snapshot.AliasStatus == AliasStatus.Published;
@@ -293,6 +295,7 @@ public sealed class MainViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(next);
         snapshot = next;
+        qrCodeImage = CreateQrCodeImage(next);
         AlternativeAddresses.Clear();
         foreach (Uri address in next.AlternativeAddresses)
         {
@@ -308,8 +311,35 @@ public sealed class MainViewModel : ObservableObject
         Notify(nameof(QrCodeAddress));
         Notify(nameof(IsQrCodeVisible));
         Notify(nameof(QrCodeImage));
+        Notify(nameof(IsQrCodeUnavailable));
         Notify(nameof(IsAliasAvailable));
         Notify(nameof(CanStop));
         Notify(nameof(CanStart));
+    }
+
+    private static Uri? ResolveQrCodeAddress(RuntimeSnapshot snapshot)
+    {
+        return snapshot.State == RuntimeState.Sharing
+            ? snapshot.PrimaryIpAddress
+            : null;
+    }
+
+    private static ImageSource? CreateQrCodeImage(RuntimeSnapshot snapshot)
+    {
+        Uri? address = ResolveQrCodeAddress(snapshot);
+        if (address is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            QrModuleMatrix matrix = QrModuleMatrix.FromAddress(address);
+            return QrCodeImageFactory.Create(matrix);
+        }
+        catch
+        {
+            return null;
+        }
     }
 }
