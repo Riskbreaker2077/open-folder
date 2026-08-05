@@ -49,7 +49,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`
   - Depends on: TASK-005
 
-- [ ] **TASK-007** [S] Mostrar el QR en `MainWindow`
+- [x] **TASK-007** [S] Mostrar el QR en `MainWindow`
   - Satisfies: AC-1, AC-E1
   - Plan: `plan.md` § MainWindow QR display
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`

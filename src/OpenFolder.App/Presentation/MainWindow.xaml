@@ -112,6 +112,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="18"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
@@ -143,6 +145,32 @@
                         <TextBox IsReadOnly="True"
                                  Text="{Binding PrimaryIpAddress, Mode=OneWay}"/>
                     </DockPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="4"
+                            Grid.RowSpan="3"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsQrCodeVisible}"
+                                             Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Image Width="96"
+                           Height="96"
+                           Source="{Binding QrCodeImage}"
+                           SnapsToDevicePixels="True"/>
+                    <TextBlock Margin="0,4,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="11"
+                               Foreground="#657086"
+                               Text="Escanéalo con la tablet"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1"
