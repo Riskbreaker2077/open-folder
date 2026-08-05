@@ -822,7 +822,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 
 ## Enmienda 5 — responder mDNS propio y regreso del alias
 
-- [ ] **TASK-111** [S] Tests del formato de mensajes mDNS
+- [x] **TASK-111** [S] Tests del formato de mensajes mDNS
   - Files: `tests/OpenFolder.Core.Tests/Networking/MdnsMessageTests.cs`
   - Tests: parsear una consulta legacy (puerto origen != 5353) y una
     normal; extraer `QNAME`/`QTYPE`; ignorar respuestas entrantes
