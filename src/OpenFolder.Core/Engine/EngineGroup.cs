@@ -176,6 +176,7 @@ public sealed class EngineGroup : IAsyncDisposable
                     .ToArray();
                 RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
                     aliasAddress: null,
+                    mdnsAddress: null,
                     primaryIpAddress: addresses[0],
                     alternativeAddresses: addresses.Skip(1),
                     aliasStatus: AliasStatus.Unavailable);
@@ -240,10 +241,11 @@ public sealed class EngineGroup : IAsyncDisposable
                     ActiveLease.ExternalPort))
                 .ToArray();
             return RuntimeSnapshot.Sharing(
-                null,
-                addresses[0],
-                addresses.Skip(1),
-                AliasStatus.Unavailable);
+                aliasAddress: null,
+                mdnsAddress: null,
+                primaryIpAddress: addresses[0],
+                alternativeAddresses: addresses.Skip(1),
+                aliasStatus: AliasStatus.Unavailable);
         }
         finally
         {

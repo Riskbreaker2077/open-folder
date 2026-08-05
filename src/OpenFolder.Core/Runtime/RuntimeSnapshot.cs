@@ -22,6 +22,7 @@ public sealed class RuntimeSnapshot
 {
     private RuntimeSnapshot(
         RuntimeState state,
+        Uri? aliasAddress,
         Uri? mdnsAddress,
         Uri? primaryIpAddress,
         IReadOnlyList<Uri> alternativeAddresses,
@@ -30,6 +31,7 @@ public sealed class RuntimeSnapshot
         string? lastFailure)
     {
         State = state;
+        AliasAddress = aliasAddress;
         MdnsAddress = mdnsAddress;
         PrimaryIpAddress = primaryIpAddress;
         AlternativeAddresses = alternativeAddresses;
@@ -42,7 +44,7 @@ public sealed class RuntimeSnapshot
 
     public Uri? MdnsAddress { get; }
 
-    public Uri? AliasAddress => null;
+    public Uri? AliasAddress { get; }
 
     public Uri? PrimaryIpAddress { get; }
 
@@ -63,6 +65,7 @@ public sealed class RuntimeSnapshot
     }
 
     public static RuntimeSnapshot Sharing(
+        Uri? aliasAddress,
         Uri? mdnsAddress,
         Uri primaryIpAddress,
         IEnumerable<Uri>? alternativeAddresses,
@@ -72,15 +75,22 @@ public sealed class RuntimeSnapshot
         ArgumentNullException.ThrowIfNull(primaryIpAddress);
         EnsureHttpAddress(primaryIpAddress, nameof(primaryIpAddress));
 
+        // The alias address exists exactly while the own responder can serve
+        // it; the DNS-SD address is independent of that.
         if (aliasStatus == AliasStatus.Published)
         {
-            ArgumentNullException.ThrowIfNull(mdnsAddress);
+            ArgumentNullException.ThrowIfNull(aliasAddress);
         }
-        else if (mdnsAddress is not null)
+        else if (aliasAddress is not null)
         {
             throw new ArgumentException(
-                "An mDNS address requires Published alias status.",
-                nameof(mdnsAddress));
+                "An alias address requires Published alias status.",
+                nameof(aliasAddress));
+        }
+
+        if (aliasAddress is not null)
+        {
+            EnsureHttpAddress(aliasAddress, nameof(aliasAddress));
         }
 
         if (mdnsAddress is not null)
@@ -111,6 +121,7 @@ public sealed class RuntimeSnapshot
 
         return new RuntimeSnapshot(
             RuntimeState.Sharing,
+            aliasAddress,
             mdnsAddress,
             primaryIpAddress,
             new ReadOnlyCollection<Uri>(alternatives),
@@ -134,6 +145,7 @@ public sealed class RuntimeSnapshot
         ArgumentException.ThrowIfNullOrWhiteSpace(failureCode);
         return new RuntimeSnapshot(
             RuntimeState.Error,
+            aliasAddress: null,
             mdnsAddress: null,
             primaryIpAddress: null,
             Array.Empty<Uri>(),
@@ -146,6 +158,7 @@ public sealed class RuntimeSnapshot
     {
         return new RuntimeSnapshot(
             state,
+            aliasAddress: null,
             mdnsAddress: null,
             primaryIpAddress: null,
             Array.Empty<Uri>(),

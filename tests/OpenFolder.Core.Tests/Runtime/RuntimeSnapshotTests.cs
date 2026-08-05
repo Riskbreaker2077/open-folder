@@ -8,12 +8,14 @@ public sealed class RuntimeSnapshotTests
     [TestMethod]
     public void SharingSnapshotExposesOnlySafeAddresses()
     {
+        var alias = new Uri("http://clase.local:8080/");
         var mdns = new Uri("http://aula-docente.local:8080/");
         var computerName = new Uri("http://aula-docente:8080/");
         var primary = new Uri("http://192.168.1.20:8080/");
         var alternative = new Uri("http://10.0.0.20:8080/");
 
         RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
+            alias,
             mdns,
             primary,
             [alternative],
@@ -21,7 +23,7 @@ public sealed class RuntimeSnapshotTests
             computerName);
 
         Assert.AreEqual(RuntimeState.Sharing, snapshot.State);
-        Assert.IsNull(snapshot.AliasAddress);
+        Assert.AreEqual(alias, snapshot.AliasAddress);
         Assert.AreEqual(mdns, snapshot.MdnsAddress);
         Assert.AreEqual(computerName, snapshot.ComputerNameAddress);
         Assert.AreEqual(primary, snapshot.PrimaryIpAddress);
@@ -32,10 +34,11 @@ public sealed class RuntimeSnapshotTests
     }
 
     [TestMethod]
-    public void SharingSnapshotRejectsAliasStatusPublishedWithoutMdnsAddress()
+    public void SharingSnapshotRejectsAliasStatusPublishedWithoutAliasAddress()
     {
-        Assert.ThrowsExactly<ArgumentException>(
+        Assert.ThrowsExactly<ArgumentNullException>(
             () => RuntimeSnapshot.Sharing(
+                aliasAddress: null,
                 mdnsAddress: null,
                 primaryIpAddress: new Uri("http://192.168.1.20:8080/"),
                 alternativeAddresses: null,
@@ -43,15 +46,30 @@ public sealed class RuntimeSnapshotTests
     }
 
     [TestMethod]
-    public void SharingSnapshotAcceptsAliasStatusUnavailableWithoutMdnsAddress()
+    public void SharingSnapshotRejectsAliasAddressWhenTheResponderIsUnavailable()
     {
+        Assert.ThrowsExactly<ArgumentException>(
+            () => RuntimeSnapshot.Sharing(
+                aliasAddress: new Uri("http://clase.local:8080/"),
+                mdnsAddress: null,
+                primaryIpAddress: new Uri("http://192.168.1.20:8080/"),
+                alternativeAddresses: null,
+                AliasStatus.Unavailable));
+    }
+
+    [TestMethod]
+    public void SharingSnapshotKeepsMdnsAddressIndependentFromTheAlias()
+    {
+        var mdns = new Uri("http://aula-docente.local:8080/");
+
         RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
-            mdnsAddress: null,
+            aliasAddress: null,
+            mdnsAddress: mdns,
             primaryIpAddress: new Uri("http://192.168.1.20:8080/"),
             alternativeAddresses: null,
             AliasStatus.Unavailable);
 
-        Assert.IsNull(snapshot.MdnsAddress);
+        Assert.AreEqual(mdns, snapshot.MdnsAddress);
         Assert.IsNull(snapshot.AliasAddress);
     }
 
@@ -84,6 +102,7 @@ public sealed class RuntimeSnapshotTests
     public void StateMachineAcceptsEveryContractTransition()
     {
         RuntimeSnapshot sharing = RuntimeSnapshot.Sharing(
+            aliasAddress: null,
             mdnsAddress: null,
             primaryIpAddress: new Uri("http://192.168.1.20:8080/"),
             alternativeAddresses: null,
