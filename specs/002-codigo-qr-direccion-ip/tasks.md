@@ -15,7 +15,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `tests/OpenFolder.Core.Tests/Networking/QrModuleMatrixTests.cs`
   - Depends on: none
 
-- [ ] **TASK-002** [S] Agregar dependencia `QRCoder` e implementar `QrModuleMatrix`
+- [x] **TASK-002** [S] Agregar dependencia `QRCoder` e implementar `QrModuleMatrix`
   - Satisfies: AC-1, AC-NF1
   - Plan: `plan.md` § QrModuleMatrix
   - Contract: `specs/002-codigo-qr-direccion-ip/contracts/qr-code-generation.md`
