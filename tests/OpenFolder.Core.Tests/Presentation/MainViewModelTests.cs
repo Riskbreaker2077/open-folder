@@ -1,6 +1,7 @@
 using OpenFolder.App.Presentation;
 using OpenFolder.Core.Engine;
 using OpenFolder.Core.Files;
+using OpenFolder.Core.Networking;
 using OpenFolder.Core.Runtime;
 
 namespace OpenFolder.Core.Tests.Presentation;
@@ -44,19 +45,30 @@ public sealed class MainViewModelTests
     }
 
     [TestMethod]
-    public void SharingSnapshotShowsAliasPrimaryAndAlternatives()
+    public void SharingSnapshotExposesMdnsAndComputerNameAddresses()
     {
         MainViewModel viewModel = CreateViewModel(SharingSnapshot());
 
         Assert.AreEqual("Compartiendo", viewModel.StatusText);
-        Assert.AreEqual("http://clase.local:8080/", viewModel.AliasAddress!.AbsoluteUri);
+        Assert.AreEqual(
+            "http://aula-docente.local:8080/",
+            viewModel.MdnsAddress!.AbsoluteUri);
         Assert.AreEqual(
             "http://aula-docente:8080/",
             viewModel.ComputerNameAddress!.AbsoluteUri);
         Assert.AreEqual("http://192.168.1.20:8080/", viewModel.PrimaryIpAddress!.AbsoluteUri);
         Assert.HasCount(1, viewModel.AlternativeAddresses);
-        Assert.IsTrue(viewModel.IsAliasAvailable);
+        Assert.IsNull(viewModel.AliasAddress);
+        Assert.IsTrue(viewModel.IsHostAvailable);
         Assert.IsTrue(viewModel.CanStop);
+    }
+
+    [TestMethod]
+    public void SharingSnapshotKeepsAliasAddressLegacyNull()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        Assert.IsNull(viewModel.AliasAddress);
     }
 
     [TestMethod]
@@ -66,9 +78,10 @@ public sealed class MainViewModelTests
             RuntimeSnapshot.NoPrivateNetwork());
 
         Assert.AreEqual("Sin red local compatible", viewModel.StatusText);
-        Assert.IsNull(viewModel.AliasAddress);
+        Assert.IsNull(viewModel.MdnsAddress);
         Assert.IsNull(viewModel.ComputerNameAddress);
         Assert.IsNull(viewModel.PrimaryIpAddress);
+        Assert.IsNull(viewModel.AliasAddress);
         Assert.IsTrue(viewModel.CanStart);
     }
 
@@ -114,10 +127,11 @@ public sealed class MainViewModelTests
         Uri firstAddress = viewModel.QrCodeAddress!;
 
         RuntimeSnapshot changed = RuntimeSnapshot.Sharing(
-            new Uri("http://clase.local:8080/"),
-            new Uri("http://10.0.0.99:8080/"),
-            [],
-            AliasStatus.Published);
+            mdnsAddress: new Uri("http://aula-docente.local:8080/"),
+            primaryIpAddress: new Uri("http://10.0.0.99:8080/"),
+            alternativeAddresses: [],
+            AliasStatus.Published,
+            computerNameAddress: new Uri("http://aula-docente:8080/"));
         viewModel.ApplySnapshot(changed);
 
         Assert.AreNotEqual(firstAddress, viewModel.QrCodeAddress);
@@ -140,10 +154,10 @@ public sealed class MainViewModelTests
     {
         Uri longAddress = new("http://192.168.1.20:8080/" + new string('a', 8000));
         RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
-            aliasAddress: null,
+            mdnsAddress: null,
             primaryIpAddress: longAddress,
             alternativeAddresses: null,
-            aliasStatus: AliasStatus.Unavailable);
+            AliasStatus.Unavailable);
 
         MainViewModel viewModel = CreateViewModel(snapshot);
 
@@ -208,7 +222,7 @@ public sealed class MainViewModelTests
     private static RuntimeSnapshot SharingSnapshot()
     {
         return RuntimeSnapshot.Sharing(
-            new Uri("http://clase.local:8080/"),
+            new Uri("http://aula-docente.local:8080/"),
             new Uri("http://192.168.1.20:8080/"),
             [new Uri("http://10.0.0.20:8080/")],
             AliasStatus.Published,
