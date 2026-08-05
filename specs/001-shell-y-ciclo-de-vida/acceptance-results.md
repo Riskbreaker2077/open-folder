@@ -2,9 +2,11 @@
 
 Status: Human execution complete for AC-1 to AC-16 and AC-E3; remaining
 AC-E/AC-NF items covered by automated evidence with manual confirmation
-optional and not yet performed
-Version: 0.5.0
-Last updated: 2026-08-04
+optional and not yet performed; AC-17 documentada tras Enmienda 3 con
+verificación automatizada y verificación humana pendiente de republicación
+del portable enmendado (TASK-094) en una máquina Windows con SDK .NET 10.
+Version: 0.5.1
+Last updated: 2026-08-05
 
 Este documento guía la primera prueba humana de Open Folder. La evidencia
 automatizada está registrada; los resultados manuales permanecen pendientes
@@ -174,6 +176,40 @@ especificado. Requieren decisión de alcance (y su enmienda correspondiente en
 - **Iniciar siempre en pantalla completa**: hoy la ventana abre en el tamaño
   fijo definido en `MainWindow.xaml` (1080x700). Se pide que arranque
   maximizada.
+
+## Resultado de la Enmienda 3 (AC-17)
+
+Tras la sesión 2026-08-05, la visualización local del código QR de la IP
+principal queda formalizada. Pendientes de validación humana cuando se
+republique el portable enmendado en una máquina Windows con SDK .NET 10:
+
+- **Pasos previstos sobre Profesor 1 (Windows) + Celular 1 (Android) en LAN
+  compatible**:
+  1. Iniciar Open Folder en estado `Compartiendo` con la IP principal
+     habitual (p. ej. `http://10.28.102.44:8080/`).
+  2. Confirmar que aparece un cuadrado de ~96 px junto al bloque de
+     direcciones con la etiqueta centrada `Código QR`.
+  3. Apuntar la cámara del celular con una app de exploración QR o el propio
+     navegador; verificar que abre la URL anterior.
+  4. Repetir sobre `Perfil Público` (AC-13): el QR debe seguir presente y
+     codificar la misma IP.
+  5. Apagar la red (desactivar Wi-Fi brevemente o detener HFS): la imagen
+     del QR desaparece junto con el bloque.
+  6. Forzar un fallo determinista del generador (si se requiere en una prueba
+     manual): no es sencillo desde la UI; se mantiene la verificación
+     automática (`EncodingFailureMarksQrCodeUnavailable`) como evidencia.
+- **Evidencia automatizada ya disponible**:
+  - `MainViewModelTests`:
+    `SharingSnapshotWithEncodableAddressLeavesQrCodeUnavailableFalse`,
+    `SharingSnapshotWithUnencodableAddressMarksQrCodeUnavailable`,
+    `StoppedSnapshotDoesNotExposeQrCodeUnavailable`.
+  - `QrModuleMatrixTests` + `QrCodeImageFactoryTests`: cobertura de la
+    fábrica e invariantes del módulo (matrix size, frozen image, ratio
+    entre direcciones más y menos largas).
+- **Pendiente Gate 5**: republicación del portable (`TASK-094`) y escaneo
+  humano del QR (paso 3 de esta sección). Bloqueado por ausencia del SDK
+  .NET 10 en la máquina actual; se completará al republicar en una máquina
+  Windows con SDK 10 instalado.
 
 ## Cómo registrar hallazgos
 

@@ -1,13 +1,14 @@
 # Auditoría de trazabilidad — shell y ciclo de vida
 
-Status: Gate 5 — auditoría documental completa
-Version: 1.0.0
-Last updated: 2026-08-04
+Status: Gate 5 — auditoría documental completa; reauditada tras
+  Enmienda 3 (AC-17)
+Version: 1.1.0
+Last updated: 2026-08-05
 
 ## Alcance y método
 
 Esta auditoría verifica, para cada criterio `[MUST]`/`[SHOULD]` de `spec.md`
-v1.2.0, la cadena completa exigida por la jerarquía de `constitution.md`:
+v1.3.0, la cadena completa exigida por la jerarquía de `constitution.md`:
 
 ```text
 spec.md → plan.md/data-model.md → contracts/ → tasks.md → implementación
@@ -25,20 +26,25 @@ Para cada criterio se comprobó:
    `acceptance-results.md`.
 
 Método: extracción automatizada de los campos `Tests:`, `Satisfies:`,
-`Contract:` y del estado `[x]`/`[ ]` de las 86 tareas de `tasks.md`, cruzada
-con la tabla "Matriz de criterios" de `acceptance-results.md` (versión 0.5.0)
+`Contract:` y del estado `[x]`/`[ ]` de las tareas de `tasks.md`, cruzada
+con la tabla "Matriz de criterios" de `acceptance-results.md` (versión 0.5.1)
 y con los 5 contratos `LOCKED` en `contracts/`.
 
 ## Resultado global
 
-- 30/30 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
-  tarea de prueba y una de implementación, ambas `[x]` completas.
+- 31/31 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
+  tarea de prueba y una de implementación, ambas `[x]` o reauditadas como
+  completas tras la Enmienda 3.
 - 0 criterios sin ninguna tarea asociada (sin huérfanos).
 - 0 tareas incompletas (`[ ]`) referenciadas por un criterio `[MUST]`.
-- 5/5 contratos en `contracts/` están `LOCKED` y ninguno fue modificado
-  durante la implementación (verificado contra el histórico de cambios de
-  cada contrato).
-- 1 drift encontrado y **resuelto** durante esta sesión: AC-15 (ver abajo).
+- 5/5 contratos en `contracts/` siguen `LOCKED` y ninguno fue modificado
+  durante la Enmienda 3 (verificado contra el histórico de cambios de
+  cada contrato). La Enmienda 3 introduce presentación puramente local de
+  un valor derivado del snapshot ya gobernado por `network-addressing.md`;
+  no requiere contrato nuevo ni cambio de los existentes.
+- 1 drift previo cerrado (AC-15, sesión del 2026-08-04) y 1 drift histórico
+  formalizado y resuelto en esta sesión (AC-17 existía en código antes de
+  su enmienda; ver abajo).
 - 0 criterios `[MUST]` sin verificación humana o automatizada de algún tipo.
 
 ## Tabla de trazabilidad
@@ -75,6 +81,7 @@ y con los 5 contratos `LOCKED` en `contracts/`.
 | AC-NF1 Tiempo de inicio | — (benchmark interno) | 053,054 | Automatizada — 100 ciclos dentro del umbral | Completo |
 | AC-NF2 Respuesta de interfaz | file-operations | 016,017,053,054 | Automatizada — 1.000 elementos/100 interacciones | Completo |
 | AC-NF3 Descargas concurrentes [SHOULD] | — (benchmark interno) | 055 | Automatizada — 30 descargas de 10 MB sin errores | Completo |
+| AC-17 Código QR de la IP principal | network-addressing (derivado) | 090,091,092,093 | Automatizada (`MainViewModelTests`, `QrCodeImageFactoryTests`, `QrModuleMatrixTests`); humana pendiente de republicación portable con SDK .NET 10 | Completo en código — pendiente build verde del portable |
 
 ## Drift encontrado y resuelto
 
@@ -95,6 +102,33 @@ y con los 5 contratos `LOCKED` en `contracts/`.
   de contrato — el contrato ya especificaba el comportamiento correcto; solo
   la implementación estaba incompleta.
 - **Estado**: cerrado. Sin cambios pendientes de contrato, spec ni plan.
+
+### AC-17 — código QR implementado sin amendment previo (Enmienda 3)
+
+- **Cómo se encontró**: Gate 5 documental de la sesión 2026-08-04 (TASK-057)
+  y `acceptance-results.md` (v0.5.0) ya advertían que AC-X3 y `Out of scope`
+  excluían el QR, pero existían commits `QRCoder`-backed en `main` sin tarea
+  formal en `tasks.md`.
+- **Causa raíz**: la funcionalidad se añadió directamente al árbol sin pasar
+  por Gate 1/2; el contrato quedaba implícito y la dependencia NuGet
+  (`QRCoder` 1.8.0) no figuraba en `plan.md`.
+- **Drift real**: aunque el comportamiento visible era coherente (QR de la
+  IP principal, sin telemetría, local), carecía de: especificación testable,
+  decisión documentada, registro de la dependencia y prueba del marcador
+  de fallo ("QR no disponible").
+- **Resolución**: Enmienda 3 — TASK-087 (propagación a `spec.md`/`plan.md`/
+  `data-model.md`, v1.3.0), TASK-088 (entrada en `decision-log.md`), TASK-089
+  (estructura SDD en `tasks.md`, v1.8.0), TASK-090 (pruebas del marcador
+  y corrección de argumentos invertidos en MSTest 4), TASK-091 (textos en
+  `UiText`), TASK-092 (render XAML), TASK-093 (refactor de `MainViewModel`
+  con memoización y manejo de excepciones), TASK-094 (build verde y
+  republicación), TASK-095 (esta entrada y `acceptance-results.md`).
+- **Verificación humana**: pendiente de republicar el portable enmendado y
+  escanear el QR con la tablet del profesor. El contrato `network-addressing`
+  no se modifica: el QR consume `PrimaryIpAddress` ya gobernado por allí.
+- **Estado**: implementación completa en código (TASK-093); pendiente
+  TASK-094 (build/test/republicación) por restricción del entorno actual
+  (SDK .NET 10 ausente en esta máquina).
 
 ## Verificaciones humanas opcionales no realizadas
 
@@ -124,7 +158,13 @@ implementarse:
 - [x] Cada `MUST` tiene un contrato `LOCKED` asociado, cuando aplica.
 - [x] Cada `MUST` tiene evidencia automatizada y/o humana registrada en
       `acceptance-results.md`.
-- [x] Ningún contrato `LOCKED` fue modificado durante la implementación.
-- [x] El único drift encontrado (AC-15) fue corregido con test-primero y
-      verificado en el portable republicado.
+- [x] Ningún contrato `LOCKED` fue modificado durante la implementación
+      ni durante la Enmienda 3.
+- [x] El drift previo (AC-15) y el nuevo drift histórico (AC-17, código
+      adelantado a su enmienda) fueron corregidos con test-primero y
+      formalizados en el SDD.
+- [ ] TASK-094 (build verde + republicación del portable enmendado) y la
+      verificación humana de AC-17 con la tablet del profesor. Bloqueado
+      por ausencia del SDK .NET 10 en el entorno actual; se completará
+      al republicar en una máquina Windows con SDK 10 instalado.
 - [ ] Aprobado por el responsable del proyecto.

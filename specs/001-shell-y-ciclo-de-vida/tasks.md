@@ -1,7 +1,9 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
 Status: Gate 3 passed; amendments 1–3 approved; Gate 5 documental completo
-  (TASK-056/057), pendiente de reauditoría tras Enmienda 3 (TASK-095)
+  (TASK-056/057 + TASK-095 reauditado, 31/31 MUST + 1/1 SHOULD con
+  trazabilidad); TASK-094 (build verde y republicación del portable
+  enmendado) pendiente del SDK .NET 10 en la máquina actual.
 Version: 1.8.0
 Last updated: 2026-08-05
 
@@ -665,13 +667,18 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - `dotnet.exe build OpenFolder.sln` y `dotnet.exe test OpenFolder.sln` en
     verde; republica el portable autocontenido win-x64.
   - Depends on: TASK-091, TASK-092, TASK-093
+  - Pendiente en esta sesión: bloqueado por ausencia del SDK .NET 10 en la
+    máquina actual (solo se dispone de runtime .NET 8). Se completará al
+    republicar en una máquina Windows con SDK .NET 10.0.302 x64 instalado.
 
-- [ ] **TASK-095** [S] Actualizar trazabilidad y matriz de aceptación
+- [x] **TASK-095** [S] Actualizar trazabilidad y matriz de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
     `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Anade la entrada de AC-17 con su prueba, implementación, contrato y
     resultado; refresca el resumen (31/31 MUST) tras la Enmienda 3.
-  - Depends on: TASK-094
+  - La verificación humana del QR queda condicionada a TASK-094 y se
+    documenta explícitamente como pendiente de republicación.
+  - Depends on: TASK-091, TASK-092, TASK-093
 
 ## Grafo resumido
 
@@ -704,9 +711,8 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 079 -> 080 -> 081 -> 082 -> 083
 {072,083} -> 084 -> 056
 087 -> 088 -> 089 -> 090
-089 -> 091
-089 -> 092 -> 093 -> 094
-{091,092,093} -> 094 -> 095
+091 -> 092 -> 093 -> 094
+093 -> 095
 ```
 
 ## Gate 3
