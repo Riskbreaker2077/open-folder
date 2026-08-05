@@ -18,6 +18,12 @@ public sealed class NetworkReconciler : IAsyncDisposable
         CancellationToken,
         Task<MdnsPublishResult>> publishHostName;
     private readonly Func<CancellationToken, Task> unpublishAlias;
+    private readonly Func<
+        IEnumerable<string>,
+        IReadOnlyCollection<NetworkCandidate>,
+        CancellationToken,
+        Task<MdnsResponderStatus>>? startResponder;
+    private readonly Func<CancellationToken, Task>? stopResponder;
     private readonly Action<RuntimeSnapshot> applySnapshot;
     private readonly bool diagnosticMode;
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -36,7 +42,13 @@ public sealed class NetworkReconciler : IAsyncDisposable
             Task<MdnsPublishResult>> publishHostName,
         Func<CancellationToken, Task> unpublishAlias,
         Action<RuntimeSnapshot> applySnapshot,
-        bool diagnosticMode = false)
+        bool diagnosticMode = false,
+        Func<
+            IEnumerable<string>,
+            IReadOnlyCollection<NetworkCandidate>,
+            CancellationToken,
+            Task<MdnsResponderStatus>>? startResponder = null,
+        Func<CancellationToken, Task>? stopResponder = null)
     {
         ArgumentNullException.ThrowIfNull(engineGroup);
         ArgumentNullException.ThrowIfNull(getSnapshot);
@@ -49,6 +61,8 @@ public sealed class NetworkReconciler : IAsyncDisposable
         this.getSettings = getSettings;
         this.publishHostName = publishHostName;
         this.unpublishAlias = unpublishAlias;
+        this.startResponder = startResponder;
+        this.stopResponder = stopResponder;
         this.applySnapshot = applySnapshot;
         this.diagnosticMode = diagnosticMode;
     }
@@ -65,6 +79,11 @@ public sealed class NetworkReconciler : IAsyncDisposable
         {
             applySnapshot(RuntimeSnapshot.Starting());
             await unpublishAlias(linked.Token);
+            if (stopResponder is not null)
+            {
+                await stopResponder(linked.Token);
+            }
+
             if (engineGroup.ActiveLease is not null)
             {
                 _ = await engineGroup.StopAsync(linked.Token);
@@ -93,21 +112,30 @@ public sealed class NetworkReconciler : IAsyncDisposable
                 return started.Snapshot;
             }
 
+            int externalPort = started.Lease!.ExternalPort;
             MdnsPublishResult published = await publishHostName(
                 Environment.MachineName,
-                started.Lease!.ExternalPort,
+                externalPort,
+                selected,
+                linked.Token);
+            Uri? computerNameAddress = ComputerNameAddress.Build(
+                Environment.MachineName,
+                externalPort);
+            Uri? aliasAddress = await StartResponderAsync(
+                settings.Alias,
+                computerNameAddress?.Host,
+                externalPort,
                 selected,
                 linked.Token);
             RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
+                aliasAddress,
                 published.HostAddress,
                 started.Snapshot.PrimaryIpAddress!,
                 started.Snapshot.AlternativeAddresses,
-                published.Status == MdnsPublishStatus.Published
+                aliasAddress is not null
                     ? AliasStatus.Published
                     : AliasStatus.Unavailable,
-                ComputerNameAddress.Build(
-                    Environment.MachineName,
-                    started.Lease.ExternalPort));
+                computerNameAddress);
             applySnapshot(snapshot);
             return snapshot;
         }
@@ -119,6 +147,38 @@ public sealed class NetworkReconciler : IAsyncDisposable
         {
             gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Serves the alias and the computer name over the own responder. The
+    /// alias address only exists while every approved interface answers, so a
+    /// partial activation never reaches the teacher as available.
+    /// </summary>
+    private async Task<Uri?> StartResponderAsync(
+        string alias,
+        string? computerName,
+        int externalPort,
+        IReadOnlyCollection<NetworkCandidate> selected,
+        CancellationToken cancellationToken)
+    {
+        if (startResponder is null || string.IsNullOrWhiteSpace(alias))
+        {
+            return null;
+        }
+
+        List<string> names = [$"{alias}.local"];
+        if (!string.IsNullOrWhiteSpace(computerName))
+        {
+            names.Add($"{computerName}.local");
+        }
+
+        MdnsResponderStatus status = await startResponder(
+            names,
+            selected,
+            cancellationToken);
+        return status == MdnsResponderStatus.Active
+            ? new Uri($"http://{alias}.local:{externalPort}/")
+            : null;
     }
 
     public async Task<RuntimeSnapshot> CheckHealthAsync(

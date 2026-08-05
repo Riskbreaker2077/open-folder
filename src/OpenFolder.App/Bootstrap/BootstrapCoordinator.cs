@@ -30,6 +30,11 @@ public sealed class BootstrapCoordinator
         IReadOnlyCollection<NetworkCandidate>,
         CancellationToken,
         Task<MdnsPublishResult>> publishHostName;
+    private readonly Func<
+        IEnumerable<string>,
+        IReadOnlyCollection<NetworkCandidate>,
+        CancellationToken,
+        Task<MdnsResponderStatus>>? startResponder;
     private readonly bool diagnosticMode;
 
     public BootstrapCoordinator(
@@ -44,7 +49,12 @@ public sealed class BootstrapCoordinator
             IReadOnlyCollection<NetworkCandidate>,
             CancellationToken,
             Task<MdnsPublishResult>> publishHostName,
-        bool diagnosticMode = false)
+        bool diagnosticMode = false,
+        Func<
+            IEnumerable<string>,
+            IReadOnlyCollection<NetworkCandidate>,
+            CancellationToken,
+            Task<MdnsResponderStatus>>? startResponder = null)
     {
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(leaseStore);
@@ -58,6 +68,7 @@ public sealed class BootstrapCoordinator
         this.enginePackageRoot = Path.GetFullPath(enginePackageRoot);
         this.getNetworkSnapshot = getNetworkSnapshot;
         this.publishHostName = publishHostName;
+        this.startResponder = startResponder;
         this.diagnosticMode = diagnosticMode;
     }
 
@@ -125,17 +136,25 @@ public sealed class BootstrapCoordinator
                 engine.Lease!.ExternalPort,
                 approved,
                 cancellationToken);
-            AliasStatus aliasStatus = published.Status == MdnsPublishStatus.Published
-                ? AliasStatus.Published
-                : AliasStatus.Unavailable;
+            int externalPort = engine.Lease.ExternalPort;
+            Uri? computerNameAddress = ComputerNameAddress.Build(
+                Environment.MachineName,
+                externalPort);
+            Uri? aliasAddress = await StartResponderAsync(
+                settings.Alias,
+                computerNameAddress?.Host,
+                externalPort,
+                approved,
+                cancellationToken);
             runtime = RuntimeSnapshot.Sharing(
+                aliasAddress,
                 published.HostAddress,
                 engine.Snapshot.PrimaryIpAddress!,
                 engine.Snapshot.AlternativeAddresses,
-                aliasStatus,
-                ComputerNameAddress.Build(
-                    Environment.MachineName,
-                    engine.Lease.ExternalPort));
+                aliasAddress is not null
+                    ? AliasStatus.Published
+                    : AliasStatus.Unavailable,
+                computerNameAddress);
         }
 
         return new BootstrapResult(
@@ -144,6 +163,33 @@ public sealed class BootstrapCoordinator
             loaded.Status == SettingsLoadStatus.Recovered,
             !settings.HttpNoticeAccepted,
             usesPublicNetwork);
+    }
+
+    private async Task<Uri?> StartResponderAsync(
+        string alias,
+        string? computerName,
+        int externalPort,
+        IReadOnlyCollection<NetworkCandidate> approved,
+        CancellationToken cancellationToken)
+    {
+        if (startResponder is null || string.IsNullOrWhiteSpace(alias))
+        {
+            return null;
+        }
+
+        List<string> names = [$"{alias}.local"];
+        if (!string.IsNullOrWhiteSpace(computerName))
+        {
+            names.Add($"{computerName}.local");
+        }
+
+        MdnsResponderStatus status = await startResponder(
+            names,
+            approved,
+            cancellationToken);
+        return status == MdnsResponderStatus.Active
+            ? new Uri($"http://{alias}.local:{externalPort}/")
+            : null;
     }
 
     private static BootstrapResult Failure(

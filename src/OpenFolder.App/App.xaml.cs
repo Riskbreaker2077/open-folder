@@ -20,6 +20,7 @@ public partial class App : Application, IAsyncDisposable
     private MainWindow? mainWindow;
     private WindowsNetworkInventory? networkInventory;
     private NetworkReconciler? networkReconciler;
+    private MdnsResponder? mdnsResponder;
     private DispatcherTimer? healthTimer;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -55,6 +56,7 @@ public partial class App : Application, IAsyncDisposable
             leaseStore);
         networkInventory = new WindowsNetworkInventory();
         var mdnsPublisher = new WindowsMdnsPublisher();
+        mdnsResponder = new MdnsResponder();
         lifetime = new AppLifetimeCoordinator(
             engineGroup,
             mdnsPublisher,
@@ -66,7 +68,9 @@ public partial class App : Application, IAsyncDisposable
             engineGroup,
             engineDirectory,
             networkInventory.GetSnapshot,
-            mdnsPublisher.PublishAsync);
+            mdnsPublisher.PublishAsync,
+            diagnosticMode: false,
+            startResponder: mdnsResponder.StartAsync);
 
         BootstrapResult result = await bootstrap.StartAsync();
         if (!result.CanCreateMainWindow)
@@ -160,7 +164,10 @@ public partial class App : Application, IAsyncDisposable
             () => settings,
             mdnsPublisher.PublishAsync,
             mdnsPublisher.UnpublishAsync,
-            snapshot => Dispatcher.Invoke(() => viewModel.ApplySnapshot(snapshot)));
+            snapshot => Dispatcher.Invoke(() => viewModel.ApplySnapshot(snapshot)),
+            diagnosticMode: false,
+            startResponder: mdnsResponder.StartAsync,
+            stopResponder: mdnsResponder.StopAsync);
         networkInventory.Changed += OnNetworkChanged;
         healthTimer = new DispatcherTimer
         {
@@ -242,6 +249,12 @@ public partial class App : Application, IAsyncDisposable
         {
             await networkReconciler.DisposeAsync();
             networkReconciler = null;
+        }
+
+        if (mdnsResponder is not null)
+        {
+            await mdnsResponder.DisposeAsync();
+            mdnsResponder = null;
         }
 
         if (lifetime is not null)
