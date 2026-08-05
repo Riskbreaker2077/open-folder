@@ -12,7 +12,7 @@ public sealed class QrModuleMatrixTests
         QrModuleMatrix matrix = QrModuleMatrix.FromAddress(
             new Uri("http://192.168.1.50:8080/"));
 
-        Assert.IsTrue(matrix.Size > 0);
+        Assert.IsGreaterThan(matrix.Size, 0);
         for (int row = 0; row < matrix.Size; row++)
         {
             for (int column = 0; column < matrix.Size; column++)
@@ -91,8 +91,9 @@ public sealed class QrModuleMatrixTests
         QrModuleMatrix.FromAddress(new Uri("http://192.168.1.50:8080/"));
 
         stopwatch.Stop();
-        Assert.IsTrue(
-            stopwatch.ElapsedMilliseconds < 500,
+        Assert.IsLessThan(
+            stopwatch.ElapsedMilliseconds,
+            500,
             $"QR generation took {stopwatch.ElapsedMilliseconds} ms.");
     }
 }

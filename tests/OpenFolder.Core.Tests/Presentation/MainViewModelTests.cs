@@ -125,6 +125,45 @@ public sealed class MainViewModelTests
         Assert.IsNotNull(viewModel.QrCodeImage);
     }
 
+    [STATestMethod]
+    public void SharingSnapshotWithEncodableAddressLeavesQrCodeUnavailableFalse()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        Assert.IsTrue(viewModel.IsQrCodeVisible);
+        Assert.IsNotNull(viewModel.QrCodeImage);
+        Assert.IsFalse(viewModel.IsQrCodeUnavailable);
+    }
+
+    [STATestMethod]
+    public void SharingSnapshotWithUnencodableAddressMarksQrCodeUnavailable()
+    {
+        Uri longAddress = new("http://192.168.1.20:8080/" + new string('a', 8000));
+        RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
+            aliasAddress: null,
+            primaryIpAddress: longAddress,
+            alternativeAddresses: null,
+            aliasStatus: AliasStatus.Unavailable);
+
+        MainViewModel viewModel = CreateViewModel(snapshot);
+
+        Assert.IsTrue(viewModel.IsQrCodeVisible);
+        Assert.IsNull(viewModel.QrCodeImage);
+        Assert.IsTrue(viewModel.IsQrCodeUnavailable);
+    }
+
+    [STATestMethod]
+    public void StoppedSnapshotDoesNotExposeQrCodeUnavailable()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        viewModel.ApplySnapshot(RuntimeSnapshot.Stopped());
+
+        Assert.IsFalse(viewModel.IsQrCodeVisible);
+        Assert.IsNull(viewModel.QrCodeImage);
+        Assert.IsFalse(viewModel.IsQrCodeUnavailable);
+    }
+
     [TestMethod]
     public void UnexpectedExitAllowsOnlyOneManualRestart()
     {
