@@ -1,13 +1,12 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
-Status: Gate 3 passed; amendments 1–4 approved; Gate 5 documental completo
+Status: Gate 3 passed; amendments 1–5 approved; Gate 5 documental completo
   (TASK-056/057 + TASK-095 reauditado, 31/31 MUST + 1/1 SHOULD con
-  trazabilidad); TASK-094 (build verde y republicación del portable
-  enmendado post-Enmienda 3) pendiente del SDK .NET 10 en la máquina
-  actual. TASK-090..093 de la Enmienda 3 cerrados en esta sesión.
-  TASK-109/TASK-110 siguen pendientes del cierre conjunto de Enmiendas
-  4 y 5 (republicación y reauditoría).
-Version: 1.10.0
+  trazabilidad post-Enmienda 3); TASK-094 cerrado en esta sesión con SDK
+  .NET 10.0.302 x64 (suite verde, portable republicado). TASK-090..093
+  cerrados en la misma sesión. TASK-109 (republicación Enmiendas 4+5) y
+  TASK-110 (reauditoría Enmiendas 4+5) son los siguientes.
+Version: 1.11.0
 Last updated: 2026-08-05
 
 ## Plan reference
@@ -671,14 +670,17 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Implementado en commit `7b7b6a2`.
   - Depends on: TASK-090
 
-- [ ] **TASK-094** [S] Validar la suite completa y republicar el portable
+- [x] **TASK-094** [S] Validar la suite completa y republicar el portable
   - Files: artefactos ignorados bajo `artifacts/human-test/`
   - `dotnet.exe build OpenFolder.sln` y `dotnet.exe test OpenFolder.sln` en
     verde; republica el portable autocontenido win-x64.
   - Depends on: TASK-091, TASK-092, TASK-093
-  - Pendiente en esta sesión: bloqueado por ausencia del SDK .NET 10 en la
-    máquina actual (solo se dispone de runtime .NET 8). Se completará al
-    republicar en una máquina Windows con SDK .NET 10.0.302 x64 instalado.
+  - Ejecutado en esta sesión con SDK .NET 10.0.302 x64 (build sin warnings,
+    173 unit + 33 integration + 2 omitidos). Portable regenerado en
+    `artifacts/human-test/open-folder/OpenFolder.exe` y reempaquetado en
+    `artifacts/human-test/OpenFolder-win-x64.zip`. La verificación humana
+    del QR se registra en `acceptance-results.md` cuando se complete
+    TASK-110.
 
 - [x] **TASK-095** [S] Actualizar trazabilidad y matriz de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
@@ -968,6 +970,13 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 ## Change history
 
 ### 1.10.0 — 2026-08-05
+
+- Cierre de TASK-094 con SDK .NET 10.0.302 x64: `dotnet build` sin
+  warnings, suite en verde (173 unit + 33 integration + 2 omitidos) y
+  portable win-x64 republicado.
+- Cierre de TASK-090..093 (Enmienda 3) en `tasks.md`.
+
+### 1.11.0 — 2026-08-05
 
 - Cierre en `tasks.md` de TASK-090..093 (implementación Enmienda 3).
 - Anadido `tests/OpenFolder.Core.Tests/Presentation/UiTextTests.cs`
