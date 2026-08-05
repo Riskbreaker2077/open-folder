@@ -58,17 +58,39 @@ public sealed class MainViewModelTests
             viewModel.ComputerNameAddress!.AbsoluteUri);
         Assert.AreEqual("http://192.168.1.20:8080/", viewModel.PrimaryIpAddress!.AbsoluteUri);
         Assert.HasCount(1, viewModel.AlternativeAddresses);
-        Assert.IsNull(viewModel.AliasAddress);
+        Assert.AreEqual(
+            "http://clase.local:8080/",
+            viewModel.AliasAddress!.AbsoluteUri);
         Assert.IsTrue(viewModel.IsHostAvailable);
         Assert.IsTrue(viewModel.CanStop);
     }
 
     [TestMethod]
-    public void SharingSnapshotKeepsAliasAddressLegacyNull()
+    public void SharingWithoutResponderHidesTheAliasAddress()
     {
-        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+        MainViewModel viewModel = CreateViewModel(RuntimeSnapshot.Sharing(
+            aliasAddress: null,
+            mdnsAddress: null,
+            primaryIpAddress: new Uri("http://192.168.1.20:8080/"),
+            alternativeAddresses: null,
+            AliasStatus.Unavailable));
 
         Assert.IsNull(viewModel.AliasAddress);
+        Assert.IsFalse(viewModel.IsHostAvailable);
+        Assert.AreEqual(
+            "http://192.168.1.20:8080/",
+            viewModel.PrimaryIpAddress!.AbsoluteUri);
+    }
+
+    [TestMethod]
+    public void AliasEditorKeepsThePreviousValueWhenTheNewOneIsInvalid()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+        viewModel.EditableAlias = "clase";
+
+        viewModel.EditableAlias = "NO VALIDO";
+
+        Assert.IsFalse(viewModel.CanSaveAlias);
     }
 
     [TestMethod]
@@ -127,10 +149,11 @@ public sealed class MainViewModelTests
         Uri firstAddress = viewModel.QrCodeAddress!;
 
         RuntimeSnapshot changed = RuntimeSnapshot.Sharing(
+            aliasAddress: new Uri("http://clase.local:8080/"),
             mdnsAddress: new Uri("http://aula-docente.local:8080/"),
             primaryIpAddress: new Uri("http://10.0.0.99:8080/"),
             alternativeAddresses: [],
-            AliasStatus.Published,
+            aliasStatus: AliasStatus.Published,
             computerNameAddress: new Uri("http://aula-docente:8080/"));
         viewModel.ApplySnapshot(changed);
 
@@ -154,6 +177,7 @@ public sealed class MainViewModelTests
     {
         Uri longAddress = new("http://192.168.1.20:8080/" + new string('a', 8000));
         RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
+            aliasAddress: null,
             mdnsAddress: null,
             primaryIpAddress: longAddress,
             alternativeAddresses: null,
@@ -222,6 +246,7 @@ public sealed class MainViewModelTests
     private static RuntimeSnapshot SharingSnapshot()
     {
         return RuntimeSnapshot.Sharing(
+            new Uri("http://clase.local:8080/"),
             new Uri("http://aula-docente.local:8080/"),
             new Uri("http://192.168.1.20:8080/"),
             [new Uri("http://10.0.0.20:8080/")],

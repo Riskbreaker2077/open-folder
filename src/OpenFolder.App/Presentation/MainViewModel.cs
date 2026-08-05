@@ -69,6 +69,8 @@ public sealed class MainViewModel : ObservableObject
 
     public Uri? AliasAddress => snapshot.AliasAddress;
 
+    public Uri? MdnsAddress => snapshot.MdnsAddress;
+
     public Uri? ComputerNameAddress => snapshot.ComputerNameAddress;
 
     public Uri? PrimaryIpAddress => snapshot.PrimaryIpAddress;
@@ -84,6 +86,15 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsAliasAvailable =>
         snapshot.AliasStatus == AliasStatus.Published;
+
+    /// <summary>
+    /// True while at least one address by name is usable, so the window can
+    /// tell the teacher whether the local name works on this network.
+    /// </summary>
+    public bool IsHostAvailable =>
+        snapshot.AliasAddress is not null || snapshot.MdnsAddress is not null;
+
+    public bool CanSaveAlias => SettingsValidation.IsValidAlias(EditableAlias);
 
     public bool CanStop => snapshot.State == RuntimeState.Sharing;
 

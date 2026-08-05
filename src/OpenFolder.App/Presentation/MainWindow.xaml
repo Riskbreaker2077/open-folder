@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:app="clr-namespace:OpenFolder.App.Presentation;assembly=OpenFolder.App"
+        xmlns:app="clr-namespace:OpenFolder.App.Presentation"
         mc:Ignorable="d"
         Title="Open Folder"
         Width="1080"
@@ -108,6 +108,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -118,6 +119,17 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AliasAddress}"
+                                             Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <TextBlock Text="Dirección para estudiantes"
                                FontWeight="SemiBold"
                                Foreground="#33405A"/>
@@ -246,6 +258,55 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2"
+                            Grid.ColumnSpan="3"
+                            Margin="0,14,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MdnsAddress}"
+                                             Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="Nombre del equipo en la red (.local)"
+                               FontWeight="SemiBold"
+                               Foreground="#33405A"/>
+                    <DockPanel Margin="0,7,0,0">
+                        <Button DockPanel.Dock="Right"
+                                Margin="8,0,0,0"
+                                Content="Copiar"
+                                Tag="{Binding MdnsAddress}"
+                                Click="OnCopyAddress"/>
+                        <TextBox x:Name="MdnsAddressBox"
+                                 IsReadOnly="True"
+                                 Text="{Binding MdnsAddress, Mode=OneWay}"
+                                 ToolTip="Nombre real del equipo, anunciado en la red local"/>
+                    </DockPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Row="2"
+                           Grid.ColumnSpan="3"
+                           Margin="0,14,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="#8A6D3B"
+                           Text="{x:Static app:UiText.AliasUnavailable}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsHostAvailable}"
+                                             Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <StackPanel Grid.Row="3"
                             Grid.ColumnSpan="3"
                             Margin="0,14,0,0"
                             Orientation="Horizontal">

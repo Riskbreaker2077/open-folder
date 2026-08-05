@@ -62,7 +62,16 @@ public static class UiText
         };
     }
 
-    public static string QrLabel() => "Código QR";
+    // Properties, not methods: the window binds them with x:Static, which
+    // only resolves fields and properties.
+    public static string QrLabel => "Código QR";
 
-    public static string QrUnavailable() => "QR no disponible";
+    public static string QrUnavailable => "QR no disponible";
+
+    public static string AliasLabel => "Dirección para estudiantes";
+
+    public static string MdnsLabel => "Dirección por nombre del equipo";
+
+    public static string AliasUnavailable =>
+        "El nombre local no está disponible en esta red; usa la dirección IP.";
 }
