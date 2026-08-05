@@ -23,7 +23,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
     `src/OpenFolder.Core/Networking/QrModuleMatrix.cs`
   - Depends on: TASK-001
 
-- [ ] **TASK-003** [S] Escribir pruebas de `QrCodeImageFactory`
+- [x] **TASK-003** [S] Escribir pruebas de `QrCodeImageFactory`
   - Tests: AC-1, AC-NF1 (imagen no nula, congelada, dimensiones proporcionales
     a la matriz)
   - Files: `tests/OpenFolder.Core.Tests/Presentation/QrCodeImageFactoryTests.cs`
