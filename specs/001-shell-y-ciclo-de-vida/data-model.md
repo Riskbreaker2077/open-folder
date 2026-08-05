@@ -14,7 +14,7 @@ Ubicación: `%LOCALAPPDATA%\OpenFolder\settings.json`
 | Campo | Tipo | Regla |
 |---|---|---|
 | `schemaVersion` | entero | `1` |
-| `alias` | string | 1–63; `^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`. **Heredado desde Enmienda 4**: la aplicación lo conserva para no invalidar archivos previos pero no lo anuncia, no lo publica ni lo expone en la UI |
+| `alias` | string | 1–63; `^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`. **Reactivado en Enmienda 5**: editable, persistente y servido por el responder mDNS propio |
 | `preferredPort` | entero | 1024–65535; inicial `8080` |
 | `sharedFolder` | string | ruta absoluta local, canónica y accesible |
 | `httpNoticeAccepted` | booleano | `false` hasta aceptar advertencia |
@@ -70,8 +70,8 @@ Objeto solo en memoria observado por la UI.
 | `computerNameAddress` | URI opcional, automática y no editable (`http://<computername>:<port>/`) |
 | `primaryIpAddress` | URI opcional |
 | `alternativeAddresses` | lista de URI |
-| `aliasAddress` | URI opcional. **Heredado desde Enmienda 4**: se conserva el campo público para no romper consumidores, pero ya no se completa nunca; siempre `null` |
-| `aliasStatus` | `Published` (cuando `mdnsAddress` no es `null`), `Unavailable`, `NotApplicable` |
+| `aliasAddress` | URI opcional (`http://<alias>.local:<port>/`). **Reactivado en Enmienda 5**: se completa cuando el responder propio está `Active`; `null` en otro caso |
+| `aliasStatus` | `Published` (responder `Active`), `Unavailable` (responder `Unavailable` o `PartiallyActive`), `NotApplicable` |
 | `lastFailure` | código seguro opcional |
 
 ### Transiciones válidas
@@ -152,6 +152,15 @@ incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
 silenciosamente una versión desconocida.
 
 ## Change history
+
+### 1.5.0 — 2026-08-05
+
+- `aliasAddress` deja de ser un campo heredado siempre `null` y vuelve a
+  completarse cuando el responder mDNS propio está `Active` (Enmienda 5).
+- `aliasStatus` pasa a reflejar el estado del responder propio, no la
+  publicación DNS-SD del nombre del equipo (que se refleja en `mdnsAddress`).
+- `AppSettings.alias` vuelve a ser una preferencia efectiva: editable,
+  persistente y publicada. Conserva la misma validación de etiqueta DNS.
 
 ### 1.4.0 — 2026-08-05
 
