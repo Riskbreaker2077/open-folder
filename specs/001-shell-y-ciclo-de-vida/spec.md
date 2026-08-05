@@ -26,12 +26,17 @@ listo para aceptar conexiones.
   `Private` o `Public`; ambos perfiles son utilizables si la interfaz física
   tiene IPv4 RFC1918 y puerta de enlace. El perfil `Public` exige una advertencia
   local antes de mostrar la ventana.
-- mDNS reachability: el responder nativo de Windows (Dnscache) solo contesta
-  consultas A para el nombre real del equipo (`Environment.MachineName`).
-  Publicar un nombre personalizado (`<alias>.local`) devuelve éxito en la API
-  pero no es resoluble. Por tanto el servicio se publica con el nombre del
-  equipo y el alias personalizable deja de participar en mDNS y de aparecer en
-  la UI; se conserva en las preferencias por compatibilidad.
+- mDNS reachability: el responder nativo de Windows (Dnscache) tiene dos
+  limitaciones medidas. (1) Solo contesta consultas A para el nombre real del
+  equipo (`Environment.MachineName`); publicar un nombre personalizado
+  devuelve éxito en la API pero no es resoluble. (2) Responde las *legacy
+  unicast queries* que emiten las tablets Android —consultas desde un puerto
+  efímero— siempre por multicast y nunca por unicast al puerto de origen,
+  de modo que en redes que filtran multicast entre clientes la respuesta no
+  llega al estudiante. Por eso la aplicación publica el servicio con el nombre
+  del equipo (Enmienda 4) y además aloja su propio responder mDNS que contesta
+  por unicast (Enmienda 5), lo que permite que el alias personalizable vuelva
+  a ser una dirección publicada y visible.
 - Scope: incluye la ventana tipo carpeta, operaciones locales básicas y control
   del ciclo de vida; excluye el diseño web definitivo y la distribución final.
 - Visualization: mientras el servicio está compartiendo con una IP principal
@@ -143,23 +148,23 @@ antes de enviar el elemento a la Papelera de Windows.
 
 Dado que el servicio está compartiendo con al menos una dirección utilizable,
 cuando el profesor observa la barra superior,
-entonces ve una dirección mDNS enrutable basada en el nombre del equipo cuando
-la publicación haya sido confirmada, una dirección automática no editable
-basada en el mismo nombre (resoluble por DNS del router), la dirección IP de
-respaldo y una acción para copiar cada dirección. Ninguna de las direcciones
-es editable ni sustituye la IP. Si hay varias redes compatibles activas, la
-barra muestra una dirección IP principal y permite desplegar todas las
-alternativas utilizables. La aplicación ya no muestra ni publica la dirección
-basada en el alias personalizable; ese valor queda únicamente en las
-preferencias por compatibilidad con archivos `settings.json` previos.
+entonces ve la dirección basada en el alias personalizable
+(`http://<alias>.local:<port>/`) cuando el responder propio está activo, una
+dirección mDNS basada en el nombre del equipo cuando la publicación haya sido
+confirmada, una dirección automática no editable basada en el mismo nombre
+(resoluble por DNS del router), la dirección IP de respaldo y una acción para
+copiar cada dirección. Ninguna dirección por nombre sustituye la IP. Si hay
+varias redes compatibles activas, la barra muestra una dirección IP principal
+y permite desplegar todas las alternativas utilizables.
 
-### AC-8: Alias en preferencias (compatibilidad) [MUST]
+### AC-8: Alias editable y publicado [MUST]
 
-Dado un alias guardado previamente en las preferencias (p. ej. `clase`),
-cuando la aplicación abre el archivo de configuración,
-entonces conserva el valor sin alterarlo y lo usa únicamente si una versión
-futura del motor reactiva la dirección basada en alias; mientras tanto no
-modifica ningún registro DNS-SD ni muestra la dirección asociada.
+Dado un alias válido guardado en las preferencias (p. ej. `clase`),
+cuando la aplicación arranca o el profesor cambia el alias,
+entonces el responder propio contesta consultas mDNS `A` para
+`<alias>.local` sobre cada interfaz aprobada, la barra superior muestra la
+dirección correspondiente y el cambio se persiste. Un alias inválido se
+rechaza antes de aplicarse y conserva el valor anterior (AC-E2).
 
 ### AC-9: Colisión del puerto inicial [MUST]
 
@@ -233,6 +238,26 @@ la imagen se omite y se muestra el marcador "QR no disponible" en su lugar. El
 QR nunca sustituye la dirección en texto ni intenta representar direcciones
 basadas en alias o nombre del equipo. La generación se realiza en local, sin
 red ni telemetría, y no introduce dependencias nativas.
+
+### AC-18: Responder mDNS propio [MUST]
+
+Dado que el servicio está compartiendo sobre al menos una interfaz aprobada,
+cuando un cliente de la red local consulta por `<alias>.local` o
+`<computername>.local`,
+entonces la aplicación responde con la IPv4 aprobada de la interfaz por la que
+llegó la consulta. Una consulta *legacy unicast* (puerto de origen distinto de
+5353) se responde por unicast a ese puerto de origen; una consulta normal se
+responde por multicast. La aplicación solo responde por esos dos nombres,
+únicamente sobre interfaces aprobadas, y nunca reenvía consultas, consulta
+hacia afuera ni registra el contenido de las consultas.
+
+### AC-19: Degradación del responder mDNS [MUST]
+
+Dado que el socket mDNS no puede abrirse o no queda ninguna interfaz aprobada,
+cuando la aplicación intenta activar el responder,
+entonces el servicio sigue compartiendo por dirección IP, la dirección basada
+en el alias no se presenta como disponible y la interfaz explica que el nombre
+local no está disponible, sin exponer detalles internos ni fingir el estado.
 
 ### AC-E1: Fallo durante el inicio [MUST] 
 
@@ -358,12 +383,14 @@ Esta feature no incluye HTTPS, cuentas, PIN, subidas, modificaciones remotas,
 historial de descargas ni límites avanzados de ancho de banda. La inclusión de
 un código QR local de la dirección IP principal se cubre por AC-17.
 
-### AC-X4: Editor de alias y dirección basada en alias [WONT]
+### AC-X4: Editor de alias y dirección basada en alias [SUPERSEDED]
 
-La Enmienda 4 elimina el control de edición del alias personalizable y la
-dirección `<alias>.local:<port>/` del conjunto visible. El alias se conserva
-únicamente como campo heredado en `settings.json` por compatibilidad con
-archivos previos; ninguna ruta de la UI lo modifica ni lo anuncia.
+La Enmienda 4 retiró el editor de alias y la dirección
+`<alias>.local:<port>/` porque el responder nativo de Windows no podía
+resolverlos. La Enmienda 5 revierte esa retirada: con el responder propio la
+dirección vuelve a ser resoluble, por lo que el editor y la dirección
+regresan al alcance (AC-8 y AC-18). Este criterio se conserva como registro
+histórico y ya no es `[WONT]`.
 
 ## Out of scope
 
@@ -405,6 +432,28 @@ archivos previos; ninguna ruta de la UI lo modifica ni lo anuncia.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.5.0 — 2026-08-05
+
+- Enmienda 5 aprobada por el responsable del proyecto.
+- Causa raíz medida que completa el diagnóstico de la Enmienda 4: Windows
+  responde las *legacy unicast queries* (las que emiten las tablets Android)
+  siempre por multicast y nunca por unicast al puerto de origen. En redes que
+  filtran multicast entre clientes la respuesta nunca llega al estudiante, lo
+  que explica que la IP funcionara y ninguna dirección por nombre lo hiciera.
+  Verificado en positivo: con responder propio, una tablet real abrió
+  `http://aula.local:8080/` en 11 ms sobre el mismo hotspot.
+- La aplicación aloja un responder mDNS propio (AC-18) que contesta `A` para
+  `<alias>.local` y `<computername>.local`, con degradación explícita a IP
+  cuando no puede activarse (AC-19).
+- El alias personalizable vuelve a publicarse, editarse y mostrarse: AC-7 y
+  AC-8 se reformulan y AC-X4 pasa de `[WONT]` a `[SUPERSEDED]`.
+- El contrato `contracts/network-addressing.md` se reabre a v1.4.0: nueva
+  sección `RespondToNameQueries` y regreso de la línea `alias:` a
+  `AddressSet`. La publicación DNS-SD de la Enmienda 4 se conserva intacta.
+- Sin dependencias nuevas (`System.Net.Sockets` de la BCL). Sin cambios en
+  DNS, firewall, router, perfiles de red ni en el modelo remoto de solo
+  lectura. No se emplean plugins de HFS.
 
 ### 1.4.0 — 2026-08-05
 

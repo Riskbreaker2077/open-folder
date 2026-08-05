@@ -244,6 +244,30 @@ Instancia única
 
 ## Change history
 
+### 1.5.0 — 2026-08-05
+
+- Enmienda 5 aprobada: nuevo componente `MdnsResponder` en
+  `OpenFolder.Core/Networking/`, que atiende consultas mDNS `A` para
+  `<alias>.local` y `<computername>.local` sobre las interfaces aprobadas.
+- Se ubica en `Core` y no en `App/Windows` porque usa exclusivamente
+  `System.Net.Sockets` de la BCL, sin P/Invoke: queda comprobable en
+  pruebas unitarias sin Windows. La lógica de protocolo se separa en
+  `MdnsMessage` (parseo y construcción puros, sin E/S) para poder probar el
+  formato de respuesta sin abrir sockets.
+- Motivo técnico: Windows responde las *legacy unicast queries* solo por
+  multicast; en redes con aislamiento de clientes la respuesta se pierde. El
+  responder propio contesta por unicast al puerto de origen, que es el camino
+  que sí atraviesa esas redes (el mismo por el que la IP siempre funcionó).
+- Coexiste con la publicación DNS-SD nativa de la Enmienda 4: `EngineGroup`
+  y `NetworkReconciler` arrancan y detienen ambos; un cambio de alias, de red
+  o del conjunto aprobado los reinicia juntos.
+- Riesgo `Medium`: otro proceso (navegador Chromium) puede acaparar el socket
+  5353. Mitigación: `SO_REUSEADDR` más degradación explícita a IP con
+  `aliasStatus = Unavailable` (AC-19); nunca se muestra la dirección como
+  disponible si el responder no está activo.
+- Sin dependencias nuevas. AC-18 y AC-19 se añaden al mapa de cobertura;
+  AC-7, AC-8 y AC-X4 se reformulan por el regreso del alias.
+
 ### 1.4.0 — 2026-08-05
 
 - Enmienda 4 aprobada: `NetworkAddressService` publica DNS-SD con
