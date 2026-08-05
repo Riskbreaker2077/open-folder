@@ -840,7 +840,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     (constitución §5.7, entradas no confiables).
   - Depends on: TASK-111
 
-- [ ] **TASK-113** [S] Tests del ciclo de vida del responder
+- [x] **TASK-113** [S] Tests del ciclo de vida del responder
   - Files: `tests/OpenFolder.Core.Tests/Networking/MdnsResponderTests.cs`
   - Tests: responde por `<alias>.local` y `<computername>.local` y por
     nada más; `StartAsync` sobre un puerto ocupado devuelve
@@ -849,7 +849,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     `DisposeAsync` libera el socket.
   - Depends on: TASK-112
 
-- [ ] **TASK-114** [M] `MdnsResponder` atiende consultas
+- [x] **TASK-114** [M] `MdnsResponder` atiende consultas
   - Files: `src/OpenFolder.Core/Networking/MdnsResponder.cs`
   - Socket UDP con `SO_REUSEADDR` y membresía a 224.0.0.251 por
     interfaz aprobada; bucle de recepción cancelable; unicast al puerto
@@ -858,7 +858,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     consultas ni las direcciones de los clientes.
   - Depends on: TASK-113
 
-- [ ] **TASK-115** [S] Tests del snapshot con alias reactivado
+- [x] **TASK-115** [S] Tests del snapshot con alias reactivado
   - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`
   - Tests: `Sharing` completa `aliasAddress` cuando el responder está
     `Active` y lo deja `null` con `PartiallyActive` o `Unavailable`;
@@ -866,20 +866,20 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     `mdnsAddress` conserva su semántica de la Enmienda 4.
   - Depends on: TASK-114
 
-- [ ] **TASK-116** [M] `RuntimeSnapshot` reactiva `aliasAddress`
+- [x] **TASK-116** [M] `RuntimeSnapshot` reactiva `aliasAddress`
   - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`
   - Deja de forzar `null` en `aliasAddress` y lo deriva del estado del
     responder. Mantiene inmutabilidad y las factorías nombradas.
   - Depends on: TASK-115
 
-- [ ] **TASK-117** [S] Tests de arranque y reconciliación con responder
+- [x] **TASK-117** [S] Tests de arranque y reconciliación con responder
   - Files: `tests/OpenFolder.Core.Tests/Runtime/NetworkReconcilerTests.cs`
   - Tests: el arranque activa el responder tras confirmar el grupo; un
     cambio de red o de alias lo reinicia con los nombres nuevos; un fallo
     del responder no impide compartir por IP (AC-19).
   - Depends on: TASK-116
 
-- [ ] **TASK-118** [M] `BootstrapCoordinator` y `NetworkReconciler`
+- [x] **TASK-118** [M] `BootstrapCoordinator` y `NetworkReconciler`
     gobiernan el responder
   - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
     `src/OpenFolder.Core/Runtime/NetworkReconciler.cs`
@@ -887,14 +887,14 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     propaga su estado al `RuntimeSnapshot`. Punto único de re-arranque.
   - Depends on: TASK-117
 
-- [ ] **TASK-119** [S] Tests del ViewModel con alias restaurado
+- [x] **TASK-119** [S] Tests del ViewModel con alias restaurado
   - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
   - Tests: `AliasAddress` y `MdnsAddress` coexisten; `EditableAlias` y
     el guardado vuelven a existir; un alias inválido conserva el
     anterior y muestra el mensaje en español (AC-E2).
   - Depends on: TASK-118
 
-- [ ] **TASK-120** [M] `MainViewModel` y `App.xaml.cs` restauran el alias
+- [x] **TASK-120** [M] `MainViewModel` y `App.xaml.cs` restauran el alias
   - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`,
     `src/OpenFolder.App/App.xaml.cs`
   - Revierte el trabajo sin confirmar de TASK-107 conservando la
@@ -902,7 +902,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     reinicio del responder.
   - Depends on: TASK-119
 
-- [ ] **TASK-121** [S] `MainWindow.xaml` muestra alias y `MdnsAddress`
+- [x] **TASK-121** [S] `MainWindow.xaml` muestra alias y `MdnsAddress`
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
   - Conserva el editor de alias y añade el bloque de `MdnsAddress` con
     su acción de copiar, sin ocultar la IP de respaldo.

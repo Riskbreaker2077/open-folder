@@ -18,7 +18,7 @@ public sealed class QrCodeImageFactoryTests
         Assert.IsTrue(image.CanFreeze);
         Assert.IsTrue(image.IsFrozen);
         Assert.AreEqual(image.Width, image.Height);
-        Assert.IsGreaterThan(image.Width, 0);
+        Assert.IsGreaterThan(0, image.Width);
     }
 
     [STATestMethod]
@@ -33,8 +33,8 @@ public sealed class QrCodeImageFactoryTests
         ImageSource smallImage = QrCodeImageFactory.Create(small);
         ImageSource largeImage = QrCodeImageFactory.Create(large);
 
-        Assert.IsGreaterThan(large.Size, small.Size);
-        Assert.IsGreaterThan(largeImage.Width, smallImage.Width);
+        Assert.IsGreaterThan(small.Size, large.Size);
+        Assert.IsGreaterThan(smallImage.Width, largeImage.Width);
     }
 
     [STATestMethod]

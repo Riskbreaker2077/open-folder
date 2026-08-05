@@ -21,17 +21,17 @@ public sealed class WindowsMdnsPublisherTests
     }
 
     [TestMethod]
-    public void PublishAsyncRejectsInvalidComputerName()
+    public async Task PublishAsyncRejectsInvalidComputerName()
     {
-        using var publisher = new WindowsMdnsPublisher();
+        await using var publisher = new WindowsMdnsPublisher();
 
-        Assert.ThrowsExactly<ArgumentException>(
+        await Assert.ThrowsExactlyAsync<ArgumentException>(
             () => publisher.PublishAsync(
                 "-starts-with-hyphen",
                 8080,
                 Array.Empty<NetworkCandidate>()));
 
-        Assert.ThrowsExactly<ArgumentException>(
+        await Assert.ThrowsExactlyAsync<ArgumentException>(
             () => publisher.PublishAsync(
                 "with spaces",
                 8080,

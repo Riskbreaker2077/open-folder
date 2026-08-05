@@ -49,12 +49,15 @@ public sealed class NetworkRecoveryE2ETests
         candidates.Add(LoopbackCandidate());
         RuntimeSnapshot sharing = await reconciler.ReconcileAsync();
         Assert.AreEqual(RuntimeState.Sharing, sharing.State);
-        Assert.AreEqual(AliasStatus.Published, sharing.AliasStatus);
+        // No responder is wired here, so the alias stays unavailable while
+        // the DNS-SD address by computer name is still announced.
+        Assert.AreEqual(AliasStatus.Unavailable, sharing.AliasStatus);
         Assert.IsNull(sharing.AliasAddress);
+        // The DNS-SD address carries the .local suffix; the router-resolved
+        // one does not.
         Assert.AreEqual(
-            ComputerNameAddress.Build(
-                Environment.MachineName,
-                sharing.PrimaryIpAddress!.Port)!,
+            new Uri(
+                $"http://{Environment.MachineName.ToLowerInvariant()}.local:{sharing.PrimaryIpAddress!.Port}/"),
             sharing.MdnsAddress);
         Assert.AreEqual(
             ComputerNameAddress.Build(

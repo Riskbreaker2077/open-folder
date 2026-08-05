@@ -115,7 +115,9 @@ public sealed class BootstrapCoordinatorTests
                     MdnsPublishStatus.Published,
                     new Uri($"http://{alias}.local:{port}/")));
             },
-            diagnosticMode: true);
+            diagnosticMode: true,
+            startResponder: (names, interfaces, cancellationToken) =>
+                Task.FromResult(MdnsResponderStatus.Active));
 
         BootstrapResult result = await bootstrap.StartAsync();
 
@@ -124,6 +126,7 @@ public sealed class BootstrapCoordinatorTests
         Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
         Assert.AreEqual(AliasStatus.Published, result.Snapshot.AliasStatus);
         Assert.IsNotNull(result.Snapshot.AliasAddress);
+        Assert.IsNotNull(result.Snapshot.MdnsAddress);
         Assert.AreEqual(
             ComputerNameAddress.Build(
                 Environment.MachineName,
@@ -194,7 +197,9 @@ public sealed class BootstrapCoordinatorTests
 
         Assert.IsNotNull(observedMdns);
         Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
-        Assert.AreEqual(AliasStatus.Published, result.Snapshot.AliasStatus);
+        // Without a responder the DNS-SD address still stands, but the alias
+        // is never presented as usable.
+        Assert.AreEqual(AliasStatus.Unavailable, result.Snapshot.AliasStatus);
         Assert.IsNull(result.Snapshot.AliasAddress);
         Assert.AreEqual(observedMdns, result.Snapshot.MdnsAddress);
     }

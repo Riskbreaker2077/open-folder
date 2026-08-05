@@ -38,6 +38,7 @@ public sealed class MainWindowTests
         {
             RuntimeSnapshot sharing = RuntimeSnapshot.Sharing(
                 new Uri("http://clase.local:8080/"),
+                new Uri("http://aula-docente.local:8080/"),
                 new Uri("http://192.168.1.20:8080/"),
                 [],
                 AliasStatus.Published,

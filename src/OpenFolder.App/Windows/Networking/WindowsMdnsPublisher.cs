@@ -14,7 +14,7 @@ public sealed record MdnsPublishResult(
     MdnsPublishStatus Status,
     Uri? HostAddress);
 
-public sealed class WindowsMdnsPublisher : IAsyncDisposable
+public sealed partial class WindowsMdnsPublisher : IAsyncDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly List<DnsServiceInterop.Registration> registrations = [];
