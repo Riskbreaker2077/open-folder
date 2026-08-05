@@ -1,7 +1,7 @@
 # Modelo de datos: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendments 1–3 approved
-Version: 1.3.0
+Status: Approved — Gate 2 passed; amendments 1–4 approved
+Version: 1.4.0
 Last updated: 2026-08-05
 
 No se utiliza base de datos. Hay dos documentos JSON locales: preferencias
@@ -14,12 +14,12 @@ Ubicación: `%LOCALAPPDATA%\OpenFolder\settings.json`
 | Campo | Tipo | Regla |
 |---|---|---|
 | `schemaVersion` | entero | `1` |
-| `alias` | string | 1–63; `^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$` |
+| `alias` | string | 1–63; `^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`. **Heredado desde Enmienda 4**: la aplicación lo conserva para no invalidar archivos previos pero no lo anuncia, no lo publica ni lo expone en la UI |
 | `preferredPort` | entero | 1024–65535; inicial `8080` |
 | `sharedFolder` | string | ruta absoluta local, canónica y accesible |
 | `httpNoticeAccepted` | booleano | `false` hasta aceptar advertencia |
 
-Valores iniciales: alias `clase`, puerto `8080` y
+Valores iniciales: alias `clase` (heredado, sin efecto), puerto `8080` y
 `%USERPROFILE%\Documents\Open Folder\Compartidos`.
 
 ### Reglas
@@ -66,11 +66,12 @@ Objeto solo en memoria observado por la UI.
 | Campo | Tipo |
 |---|---|
 | `state` | `Starting`, `Sharing`, `Stopped`, `Error`, `NoPrivateNetwork` |
-| `aliasAddress` | URI opcional |
-| `computerNameAddress` | URI opcional, automática y no editable |
+| `mdnsAddress` | URI opcional (`http://<computername>.local:<port>/`) cuando la publicación DNS-SD fue confirmada; `null` en otro caso |
+| `computerNameAddress` | URI opcional, automática y no editable (`http://<computername>:<port>/`) |
 | `primaryIpAddress` | URI opcional |
 | `alternativeAddresses` | lista de URI |
-| `aliasStatus` | `Published`, `Unavailable`, `NotApplicable` |
+| `aliasAddress` | URI opcional. **Heredado desde Enmienda 4**: se conserva el campo público para no romper consumidores, pero ya no se completa nunca; siempre `null` |
+| `aliasStatus` | `Published` (cuando `mdnsAddress` no es `null`), `Unavailable`, `NotApplicable` |
 | `lastFailure` | código seguro opcional |
 
 ### Transiciones válidas
@@ -151,6 +152,16 @@ incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
 silenciosamente una versión desconocida.
 
 ## Change history
+
+### 1.4.0 — 2026-08-05
+
+- `RuntimeSnapshot` añade el campo `mdnsAddress` para la URI
+  `<computername>.local:<port>/` cuando DNS-SD la confirma.
+- `aliasAddress` queda marcado como campo público heredado, siempre `null`,
+  sin uso en producción. `aliasStatus` mantiene su triestado pero ahora
+  representa la publicación del nombre real del equipo.
+- `AppSettings.alias` se documenta como heredado: válido y persistente pero
+  sin efecto visible.
 
 ### 1.3.0 — 2026-08-05
 

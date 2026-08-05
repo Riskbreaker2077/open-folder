@@ -1,7 +1,7 @@
 # Plan técnico: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendments 1–3 approved
-Version: 1.3.0
+Status: Approved — Gate 2 passed; amendments 1–4 approved
+Version: 1.4.0
 Last updated: 2026-08-05
 
 ## Spec reference
@@ -61,12 +61,13 @@ solo a loopback y sin anunciarla.
 ### NetworkAddressService
 
 - Responsibility: seleccionar interfaces locales `Private` o `Public`, publicar
-  mDNS, obtener el nombre estándar del equipo y producir direcciones
-  principal/alternativas.
+  mDNS con el nombre real del equipo (no con un alias personalizado), obtener
+  el nombre estándar del equipo y producir direcciones principal/alternativas
+  y la URI mDNS-routed.
 - Location: `src/OpenFolder.App/Windows/Networking/`
-- Inputs: snapshot de red, alias, nombre del equipo y puerto.
-- Outputs: `AddressSet` y eventos de cambio.
-- AC coverage: AC-7, AC-8, AC-9, AC-13, AC-E3, AC-E6.
+- Inputs: snapshot de red, nombre del equipo, puerto y `MdnsAddress` derivado.
+- Outputs: `AddressSet` (sin alias) y eventos de cambio.
+- AC coverage: AC-7, AC-9, AC-13, AC-E3, AC-E6, AC-E11.
 
 ### SettingsStore
 
@@ -120,6 +121,7 @@ solo a loopback y sin anunciarla.
 | Procesos | `System.Diagnostics.Process` | Identidad, salida y terminación controladas | No |
 | Papelera | API shell de Windows vía P/Invoke | No permite fallback silencioso | No |
 | Código QR | `QRCoder` 1.8.0 (MIT) | MIT, sin dependencias nativas ni de red, único mantenido activo en .NET, suficiente para ECC nivel M y módulo visual mínimo | Sí (QRCoder 1.8.0, MIT) |
+| mDNS host | nombre real del equipo | El responder nativo (Dnscache) solo contesta `A` para nombres reales; publicarlo evita el falso positivo de `DnsServiceRegister` con un host inventado | No |
 | Pruebas | MSTest incluido en plantilla .NET | Reduce dependencias y funciona con `dotnet test` | Solo SDK de pruebas |
 | Motor | HFS 3.2.2 fijado | Release estable verificada al planear | Binario GPL separado |
 
@@ -186,6 +188,7 @@ Instancia única
 | AC-E9 | SettingsStore | corrupt-settings recovery |
 | AC-E10 | EngineGroup | lease identity matrix |
 | AC-E11 | NetworkAddressService, UI | validación de hostname y degradación |
+| AC-X4 | UI, NetworkAddressService | retirada del editor de alias y de la dirección basada en alias |
 | AC-NF1 | BootstrapCoordinator | 100-run startup benchmark |
 | AC-NF2 | UI, SharedFolderService | 1,000-item interaction benchmark |
 | AC-NF3 | EngineGroup | 30-client download test |
@@ -240,6 +243,17 @@ Instancia única
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.4.0 — 2026-08-05
+
+- Enmienda 4 aprobada: `NetworkAddressService` publica DNS-SD con
+  `hostName = <computername>.local` e instancia `Open Folder-<computername>`.
+  Se elimina la publicación basada en alias; el componente ya no recibe ese
+  parámetro. La fila AC-7 del mapa de cobertura pasa a depender del
+  `MdnsAddress` derivado.
+- Sin nuevas dependencias: la decisión aprovecha que el responder nativo
+  contesta `A` solo para el nombre real del equipo.
+- AC-X4 añadido al mapa.
 
 ### 1.3.0 — 2026-08-05
 

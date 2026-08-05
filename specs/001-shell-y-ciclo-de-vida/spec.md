@@ -1,7 +1,7 @@
 # Ventana inicial y ciclo de vida del servicio
 
-Status: Approved — Gate 1 passed; amendments 1–3 approved
-Version: 1.3.0
+Status: Approved — Gate 1 passed; amendments 1–4 approved
+Version: 1.4.0
 Last updated: 2026-08-05
 
 ## Overview
@@ -26,6 +26,12 @@ listo para aceptar conexiones.
   `Private` o `Public`; ambos perfiles son utilizables si la interfaz física
   tiene IPv4 RFC1918 y puerta de enlace. El perfil `Public` exige una advertencia
   local antes de mostrar la ventana.
+- mDNS reachability: el responder nativo de Windows (Dnscache) solo contesta
+  consultas A para el nombre real del equipo (`Environment.MachineName`).
+  Publicar un nombre personalizado (`<alias>.local`) devuelve éxito en la API
+  pero no es resoluble. Por tanto el servicio se publica con el nombre del
+  equipo y el alias personalizable deja de participar en mDNS y de aparecer en
+  la UI; se conserva en las preferencias por compatibilidad.
 - Scope: incluye la ventana tipo carpeta, operaciones locales básicas y control
   del ciclo de vida; excluye el diseño web definitivo y la distribución final.
 - Visualization: mientras el servicio está compartiendo con una IP principal
@@ -135,21 +141,25 @@ antes de enviar el elemento a la Papelera de Windows.
 
 ### AC-7: Dirección visible y copiable [MUST]
 
-Dado que el servicio está compartiendo,
+Dado que el servicio está compartiendo con al menos una dirección utilizable,
 cuando el profesor observa la barra superior,
-entonces ve el alias activo cuando esté disponible, una dirección automática
-basada en el nombre del equipo, la dirección IP de respaldo y una acción para
-copiar cada dirección. La dirección del equipo no es editable ni sustituye la
-IP. Si hay varias redes compatibles activas, la barra muestra una dirección IP
-principal y permite desplegar todas las alternativas utilizables.
+entonces ve una dirección mDNS enrutable basada en el nombre del equipo cuando
+la publicación haya sido confirmada, una dirección automática no editable
+basada en el mismo nombre (resoluble por DNS del router), la dirección IP de
+respaldo y una acción para copiar cada dirección. Ninguna de las direcciones
+es editable ni sustituye la IP. Si hay varias redes compatibles activas, la
+barra muestra una dirección IP principal y permite desplegar todas las
+alternativas utilizables. La aplicación ya no muestra ni publica la dirección
+basada en el alias personalizable; ese valor queda únicamente en las
+preferencias por compatibilidad con archivos `settings.json` previos.
 
-### AC-8: Alias válido y persistente [MUST]
+### AC-8: Alias en preferencias (compatibilidad) [MUST]
 
-Dado un alias compuesto por letras ASCII minúsculas, números o guiones, sin
-guion inicial ni final,
-cuando el profesor lo guarda,
-entonces la dirección se actualiza y el alias se conserva en la siguiente
-apertura.
+Dado un alias guardado previamente en las preferencias (p. ej. `clase`),
+cuando la aplicación abre el archivo de configuración,
+entonces conserva el valor sin alterarlo y lo usa únicamente si una versión
+futura del motor reactiva la dirección basada en alias; mientras tanto no
+modifica ningún registro DNS-SD ni muestra la dirección asociada.
 
 ### AC-9: Colisión del puerto inicial [MUST]
 
@@ -348,6 +358,13 @@ Esta feature no incluye HTTPS, cuentas, PIN, subidas, modificaciones remotas,
 historial de descargas ni límites avanzados de ancho de banda. La inclusión de
 un código QR local de la dirección IP principal se cubre por AC-17.
 
+### AC-X4: Editor de alias y dirección basada en alias [WONT]
+
+La Enmienda 4 elimina el control de edición del alias personalizable y la
+dirección `<alias>.local:<port>/` del conjunto visible. El alias se conserva
+únicamente como campo heredado en `settings.json` por compatibilidad con
+archivos previos; ninguna ruta de la UI lo modifica ni lo anuncia.
+
 ## Out of scope
 
 - Interfaz web definitiva y personalización visual para tablets.
@@ -388,6 +405,25 @@ un código QR local de la dirección IP principal se cubre por AC-17.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.4.0 — 2026-08-05
+
+- Enmienda 4 aprobada por el responsable del proyecto.
+- El servicio pasa a publicarse por DNS-SD/mDNS usando el nombre real del
+  equipo (`Environment.MachineName`) como host, y como instancia
+  `Open Folder-<computername>`. La causa raíz verificada es que el responder
+  nativo de Windows (Dnscache) solo contesta consultas A para nombres reales
+  del equipo, no para nombres personalizados.
+- La dirección `<alias>.local:<port>/` deja de aparecer en la UI y de
+  publicarse vía mDNS. El campo `alias` se conserva en `settings.json` por
+  compatibilidad. AC-7 se reformula; AC-8 pasa a ser un requisito de
+  compatibilidad (preservar el valor leído sin usarlo); AC-X4 declara
+  explícitamente la retirada del editor y de la dirección basada en alias.
+- El contrato `contracts/network-addressing.md` (LOCKED) se reabre: §
+  `PublishAlias` cambia `hostname: <alias>.local` por `hostname:
+  <computername>.local`; § `AddressSet` elimina la línea `alias:` y
+  conserva `computer:` más la nueva `mdns:`. Sin cambios en perfiles,
+  firewall ni router.
 
 ### 1.3.0 — 2026-08-05
 
