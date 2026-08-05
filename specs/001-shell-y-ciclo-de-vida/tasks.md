@@ -2,11 +2,11 @@
 
 Status: Gate 3 passed; amendments 1–5 approved; Gate 5 documental completo
   (TASK-056/057 + TASK-095 reauditado, 31/31 MUST + 1/1 SHOULD con
-  trazabilidad post-Enmienda 3); TASK-094 cerrado en esta sesión con SDK
-  .NET 10.0.302 x64 (suite verde, portable republicado). TASK-090..093
-  cerrados en la misma sesión. TASK-109 (republicación Enmiendas 4+5) y
-  TASK-110 (reauditoría Enmiendas 4+5) son los siguientes.
-Version: 1.11.0
+  trazabilidad post-Enmienda 3); TASK-094 y TASK-109 cerrados en esta
+  sesión con SDK .NET 10.0.302 x64 (suite verde, portable republicado).
+  TASK-090..093 cerrados en la misma sesión. TASK-110 (reauditoría
+  Enmiendas 4+5) es el siguiente.
+Version: 1.12.0
 Last updated: 2026-08-05
 
 ## Plan reference
@@ -810,7 +810,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     `MdnsAddress` junto a las demás direcciones) pasa a TASK-121.
   - Depends on: TASK-107
 
-- [ ] **TASK-109** [M] Validar la suite y republicar el portable
+- [x] **TASK-109** [M] Validar la suite y republicar el portable
     enmendado
   - Files: artefactos ignorados bajo `artifacts/human-test/`,
     posible reejecución de `test-fresh-mdns.ps1` para registrar
@@ -819,6 +819,12 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     OpenFolder.sln` en verde; republica el portable autocontenido
     win-x64. Bloqueado si el SDK .NET 10 no esta disponible. Cubre el
     cierre conjunto de las Enmiendas 4 y 5.
+  - Ejecutado en esta sesión con SDK .NET 10.0.302 x64 (misma corrida
+    que TASK-094): suite 173 unit + 33 integration + 2 omitidos en
+    verde, portable win-x64 republicado y zip reempaquetado. La
+    evidencia humana adicional del responder propio queda registrada
+    en `decision-log.md` (causa raíz medida y verificación positiva
+    con tablet real, ver Enmienda 5, 2026-08-05).
   - Depends on: TASK-121
 
 - [ ] **TASK-110** [S] Reauditar trazabilidad y matriz de aceptación
@@ -984,6 +990,14 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   ViewModel y de las factorías ya existían en commits previos.
 - TASK-094 (republicación portable post-Enmienda 3) y TASK-109/110
   (cierre conjunto Enmiendas 4 y 5) siguen pendientes del SDK .NET 10.
+
+### 1.12.0 — 2026-08-05
+
+- Cierre de TASK-109 (republicación conjunta de Enmiendas 4 y 5) con el
+  mismo SDK .NET 10.0.302 x64: el cambio se limita al checkbox y a la
+  nota de evidencia en `tasks.md`; el artefacto portable ya está
+  actualizado y la trazabilidad humana del responder propio se registra
+  en `decision-log.md` (Enmienda 5, 2026-08-05).
 
 ### 1.8.0 — 2026-08-05
 
