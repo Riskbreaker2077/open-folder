@@ -1,8 +1,8 @@
 # Modelo de datos: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendments 1–2 approved
-Version: 1.2.0
-Last updated: 2026-08-04
+Status: Approved — Gate 2 passed; amendments 1–3 approved
+Version: 1.3.0
+Last updated: 2026-08-05
 
 No se utiliza base de datos. Hay dos documentos JSON locales: preferencias
 persistentes y un lease operativo recuperable.
@@ -100,6 +100,23 @@ muestra ese identificador.
 puerto activo. No se persiste. Si el nombre no puede representarse como host
 válido, el campo es `null` y las direcciones IP permanecen sin cambios.
 
+### Presentación del código QR
+
+`MainViewModel` deriva cuatro campos efímeros a partir de `RuntimeSnapshot`.
+No se persisten ni forman parte del snapshot transferido.
+
+| Campo | Tipo | Derivación |
+|---|---|---|
+| `QrCodeAddress` | `Uri?` | `snapshot.PrimaryIpAddress` cuando `snapshot.State == Sharing`; `null` en cualquier otro estado |
+| `QrCodeImage` | `ImageSource?` | resultado de `QrCodeImageFactory.Create(QrModuleMatrix.FromAddress(...))` sobre `QrCodeAddress`; `null` si la URI no es codificable o el generador falla |
+| `IsQrCodeVisible` | `bool` | `true` si y solo si `QrCodeAddress` no es `null` |
+| `IsQrCodeUnavailable` | `bool` | `true` cuando `IsQrCodeVisible` es `true` y `QrCodeImage` es `null`; la UI muestra el marcador "QR no disponible" |
+
+La regeneración se ejecuta una vez por `ApplySnapshot(next)`. El resultado se
+congela (`Freeze()`) para que pueda leerse desde el hilo de UI sin restricción.
+Ningún cliente remoto recibe la imagen ni la URL; la composición ocurre
+íntegramente en el computador servidor.
+
 ## FileItem
 
 Proyección efímera de un elemento bajo la raíz.
@@ -134,6 +151,12 @@ incluir migración explícita y conservar copia de seguridad; nunca reinterpreta
 silenciosamente una versión desconocida.
 
 ## Change history
+
+### 1.3.0 — 2026-08-05
+
+- Se documenta la presentación local del código QR de la dirección IP
+  principal: campos derivados del `RuntimeSnapshot`, sin persistencia ni
+  exposición a la red. Cubre AC-17.
 
 ### 1.2.0 — 2026-08-04
 

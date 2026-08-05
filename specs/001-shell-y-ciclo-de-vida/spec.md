@@ -1,8 +1,8 @@
 # Ventana inicial y ciclo de vida del servicio
 
-Status: Approved — Gate 1 passed; amendments 1–2 approved
-Version: 1.2.0
-Last updated: 2026-08-04
+Status: Approved — Gate 1 passed; amendments 1–3 approved
+Version: 1.3.0
+Last updated: 2026-08-05
 
 ## Overview
 
@@ -28,6 +28,11 @@ listo para aceptar conexiones.
   local antes de mostrar la ventana.
 - Scope: incluye la ventana tipo carpeta, operaciones locales básicas y control
   del ciclo de vida; excluye el diseño web definitivo y la distribución final.
+- Visualization: mientras el servicio está compartiendo con una IP principal
+  utilizable, la ventana muestra esa dirección también como código QR local; las
+  direcciones basadas en alias y nombre de equipo permanecen solo en texto
+  porque su disponibilidad depende de condiciones de red que un QR estático no
+  puede reflejar.
 - Performance: la aplicación completa debe quedar lista en menos de 5 segundos;
   el objetivo previo de mostrar la ventana en 2 segundos queda sustituido porque
   la ventana depende de verificar primero el servicio.
@@ -59,6 +64,10 @@ material desde el navegador sin instalar una aplicación.
 - Mantener una dirección IP utilizable cuando el alias local no se resuelva.
 - Mostrar además una dirección automática y no editable basada en el nombre del
   equipo cuando Windows proporcione un nombre válido.
+- Mostrar además un código QR local de la dirección IP principal mientras el
+  servicio esté compartiendo; si la generación falla, la imagen se omite y se
+  muestra un marcador visible en español. El QR nunca sustituye la dirección IP
+  en texto.
 - Admitir interfaces locales elegibles con perfil Windows `Private` o `Public`;
   advertir al profesor cuando comparta sobre un perfil `Public`.
 - Conservar los archivos y preferencias entre aperturas.
@@ -203,7 +212,19 @@ entonces se solicita confirmación para cancelar la copia y cerrar, con
 la operación, se limpia cualquier resultado parcial y después se detiene el
 servicio.
 
-### AC-E1: Fallo durante el inicio [MUST]
+### AC-17: Código QR de la dirección IP principal [MUST]
+
+Dado que el servicio está compartiendo con una dirección IP principal
+utilizable,
+cuando el profesor observa la ventana principal,
+entonces aparece un código QR local de esa dirección con la etiqueta "Código
+QR" centrada debajo. Si la dirección no es codificable o la generación falla,
+la imagen se omite y se muestra el marcador "QR no disponible" en su lugar. El
+QR nunca sustituye la dirección en texto ni intenta representar direcciones
+basadas en alias o nombre del equipo. La generación se realiza en local, sin
+red ni telemetría, y no introduce dependencias nativas.
+
+### AC-E1: Fallo durante el inicio [MUST] 
 
 Dado que el servicio falta, está corrupto, es incompatible, no puede usar la
 carpeta o no responde en un máximo de 5 segundos,
@@ -323,8 +344,9 @@ de código; esas capacidades se especificarán por separado.
 
 ### AC-X3: Capacidades remotas adicionales [WONT]
 
-Esta feature no incluye HTTPS, cuentas, PIN, código QR, subidas, modificaciones
-remotas, historial de descargas ni límites avanzados de ancho de banda.
+Esta feature no incluye HTTPS, cuentas, PIN, subidas, modificaciones remotas,
+historial de descargas ni límites avanzados de ancho de banda. La inclusión de
+un código QR local de la dirección IP principal se cubre por AC-17.
 
 ## Out of scope
 
@@ -333,7 +355,7 @@ remotas, historial de descargas ni límites avanzados de ancho de banda.
 - Cuentas, autenticación o permisos por estudiante.
 - Cualquier escritura iniciada desde un cliente remoto.
 - HTTPS o distribución de certificados.
-- Código QR, analítica o historial de actividad.
+- Analítica o historial de actividad.
 - Soporte para sistemas operativos distintos de Windows.
 - Actualización o instalación de plugins del servicio interno.
 
@@ -366,6 +388,18 @@ remotas, historial de descargas ni límites avanzados de ancho de banda.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.3.0 — 2026-08-05
+
+- Enmienda 3 aprobada por el responsable del proyecto.
+- AC-17 incorpora la visualización local de un código QR de la dirección IP
+  principal mientras el servicio está compartiendo, con etiqueta "Código QR"
+  centrada y marcador visible "QR no disponible" ante fallos de generación.
+- La generación es local, sin red ni telemetría, y solo representa la IP
+  principal: las direcciones por alias y nombre de equipo permanecen en texto.
+- El QR deja de figurar como `WONT` en AC-X3 y se retira de `Out of scope`.
+- Nota de trazabilidad: el código QR existía como implementación adelantada
+  antes de esta enmienda. La presente versión formaliza su alcance y límites.
 
 ### 1.2.0 — 2026-08-04
 

@@ -1,8 +1,8 @@
 # Plan técnico: ventana inicial y ciclo de vida
 
-Status: Approved — Gate 2 passed; amendments 1–2 approved
-Version: 1.2.0
-Last updated: 2026-08-04
+Status: Approved — Gate 2 passed; amendments 1–3 approved
+Version: 1.3.0
+Last updated: 2026-08-05
 
 ## Spec reference
 
@@ -94,7 +94,20 @@ solo a loopback y sin anunciarla.
 - Responsibility: experiencia tipo carpeta, barra de dirección, estados,
   navegación, drag-and-drop, progreso y diálogos.
 - Location: `src/OpenFolder.App/Presentation/`
-- AC coverage: AC-4 a AC-8, AC-10, AC-13 a AC-16, AC-E2 a AC-E9, AC-NF2.
+- AC coverage: AC-4 a AC-8, AC-10, AC-13 a AC-16, AC-E2 a AC-E9, AC-NF2, AC-17.
+
+### QrPresentation
+
+- Responsibility: generar y mantener localmente un código QR de la dirección IP
+  principal mientras el servicio está compartiendo. Expone en el ViewModel
+  `QrCodeAddress`, `QrCodeImage`, `IsQrCodeVisible` e `IsQrCodeUnavailable`,
+  derivados en memoria del `RuntimeSnapshot`. Si la URI no es codificable o el
+  generador falla, devuelve `null` y activa el marcador "QR no disponible". La
+  representación es local: no envía la URL ni realiza llamadas de red.
+- Location: `src/OpenFolder.Core/Networking/QrModuleMatrix.cs`,
+  `src/OpenFolder.App/Presentation/QrCodeImageFactory.cs`, renderizado por
+  `MainViewModel` y `MainWindow.xaml`.
+- AC coverage: AC-17.
 
 ## Technology choices
 
@@ -106,11 +119,14 @@ solo a loopback y sin anunciarla.
 | Nombre del equipo | `Environment.MachineName` | Valor local automático, no editable ni persistido | No |
 | Procesos | `System.Diagnostics.Process` | Identidad, salida y terminación controladas | No |
 | Papelera | API shell de Windows vía P/Invoke | No permite fallback silencioso | No |
+| Código QR | `QRCoder` 1.8.0 (MIT) | MIT, sin dependencias nativas ni de red, único mantenido activo en .NET, suficiente para ECC nivel M y módulo visual mínimo | Sí (QRCoder 1.8.0, MIT) |
 | Pruebas | MSTest incluido en plantilla .NET | Reduce dependencias y funciona con `dotnet test` | Solo SDK de pruebas |
 | Motor | HFS 3.2.2 fijado | Release estable verificada al planear | Binario GPL separado |
 
 No se añade framework MVVM, contenedor DI, ORM, logger ni cliente mDNS. La
-composición explícita es suficiente para este alcance.
+composición explícita es suficiente para este alcance. Se introduce una sola
+dependencia nueva, `QRCoder` 1.8.0, únicamente para generación local del código
+QR; queda registrada en `engines/` notes y revisada por la Enmienda 3.
 
 ## Integration points
 
@@ -158,6 +174,7 @@ Instancia única
 | AC-14 | BootstrapCoordinator, UI | first-run notice test |
 | AC-15 | SharedFolderService, UI | conflict matrix tests |
 | AC-16 | SharedFolderService, BootstrapCoordinator | close/cancel integration |
+| AC-17 | QrPresentation, MainViewModel, UI | QR generation + fallback test |
 | AC-E1 | BootstrapCoordinator, EngineGroup | startup failure matrix |
 | AC-E2 | EngineGroup, UI | unexpected-exit test |
 | AC-E3 | SettingsStore, UI | alias boundary tests |
@@ -223,6 +240,15 @@ Instancia única
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.3.0 — 2026-08-05
+
+- Enmienda 3 aprobada: nuevo componente `QrPresentation` para generar y
+  presentar localmente el código QR de la dirección IP principal mientras el
+  servicio está compartiendo.
+- Única dependencia añadida: `QRCoder` 1.8.0 (MIT), registrada en la tabla de
+  decisiones. Sin red, sin telemetría, sin persistencia adicional.
+- AC-17 añadido al mapa de cobertura con pruebas en `OpenFolder.Core.Tests`.
 
 ### 1.2.0 — 2026-08-04
 
