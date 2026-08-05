@@ -113,20 +113,48 @@
   5353) deja de ser relevante para esta dirección porque el registro
   mismo es ahora del nombre real del equipo.
 
-- El responsable aprobó mostrar localmente un código QR de la dirección IP
-  principal mientras el servicio esté compartiendo.
-- Solo se codifica la IP principal. Las direcciones por alias y nombre del
-  equipo permanecen en texto porque su disponibilidad depende de la red y un QR
-  estático no puede reflejar sus fallos.
-- Si la generación falla o la URI no es codificable, la imagen se omite y la
-  UI muestra el marcador "QR no disponible" bajo la etiqueta "Código QR"
-  centrada.
-- El QR se genera en local sin red ni telemetría. Ningún cliente remoto
-  recibe la imagen ni la URL.
-- Única dependencia añadida: `QRCoder` 1.8.0 (MIT, sin componentes nativos).
-  Se conserva el rechazo explícito a frameworks MVVM, DI, logger, ORM y
-  cliente mDNS; no se han introducido más paquetes NuGet de producción.
-- Trazabilidad: la funcionalidad ya existía como código antes de esta
-  enmienda. Esta decisión formaliza su alcance, etiqueta visible, marcador
-  de fallo y dependencia; las tareas en `tasks.md` cubren el cierre y la
-  verificación de build/tests.
+## 2026-08-05 — Enmienda 5: responder mDNS propio y regreso del alias
+
+- El responsable aprobó que la aplicación aloje su **propio responder mDNS**
+  y que el alias personalizable vuelva a ser una dirección publicada y
+  visible.
+- Causa raíz medida el 2026-08-05 (registrada en `HANDOFF-mdns-debug.md`),
+  que corrige y completa el diagnóstico de la Enmienda 4:
+  - Las tablets Android emiten *legacy unicast queries*: consultas mDNS
+    desde un puerto efímero (distinto de 5353) dirigidas a 224.0.0.251.
+    RFC 6762 §5.1 exige responderlas por **unicast al puerto de origen**.
+  - Medición en el equipo del profesor: ante una consulta de ese tipo,
+    Windows (Dnscache) responde **siempre por multicast y nunca por
+    unicast**. En redes que filtran multicast entre clientes (hotspot con
+    AP isolation, routers escolares con *client isolation*) la respuesta
+    jamás llega a la tablet. Esto explica por qué la dirección IP siempre
+    funcionó (unicast) y ninguna dirección por nombre lo hizo.
+  - Verificación positiva: con un responder propio que contesta por
+    unicast, una tablet real resolvió y abrió `http://aula.local:8080/`
+    en 11 ms sobre el mismo hotspot donde `camilo.local` fallaba.
+- Consecuencia sobre la Enmienda 4: sigue siendo correcta y necesaria
+  (el registro `A` de un nombre inventado no existe para Dnscache), pero
+  **no es suficiente**. La dirección por nombre del equipo solo funciona
+  en redes que no filtran multicast.
+- Cambios aprobados:
+  - La aplicación responde consultas mDNS `A` para `<alias>.local` y
+    `<computername>.local` sobre cada interfaz aprobada, con respuesta
+    unicast a consultas legacy y multicast a las normales.
+  - El alias personalizable vuelve a publicarse, a ser editable y a
+    aparecer en la UI. AC-X4 deja de ser `[WONT]`.
+  - La publicación DNS-SD nativa (Enmienda 4) se conserva sin cambios:
+    ambos mecanismos coexisten.
+- Seguridad y límites: el responder escucha únicamente en interfaces
+  aprobadas (constitución §5.1), responde solo con las IPv4 aprobadas y
+  solo a los dos nombres propios; ignora cualquier otra consulta y nunca
+  reenvía, registra contenido ni consulta hacia afuera. Si el socket 5353
+  no puede abrirse (p. ej. acaparado por un navegador Chromium), la
+  dirección por nombre se declara `Unavailable` y la UI muestra la IP, sin
+  fingir disponibilidad (constitución §3.7).
+- Sin dependencias nuevas: `System.Net.Sockets` de la BCL. Se mantiene el
+  rechazo a frameworks MVVM, DI, logger y a una librería mDNS de terceros.
+- No se modifica DNS, firewall, router, perfil de red, ni el modelo remoto
+  de solo lectura. No se usan plugins de HFS: el problema es de resolución
+  de nombres en la red, no de HTTP.
+- Nota de saneamiento: esta entrada sustituye un bloque duplicado de la
+  Enmienda 3 que había quedado pegado por error al final de la Enmienda 4.
