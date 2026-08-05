@@ -35,7 +35,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `src/OpenFolder.App/Presentation/QrCodeImageFactory.cs`
   - Depends on: TASK-003
 
-- [ ] **TASK-005** [S] Escribir pruebas de `MainViewModel` para las propiedades del QR
+- [x] **TASK-005** [S] Escribir pruebas de `MainViewModel` para las propiedades del QR
   - Tests: AC-1, AC-2, AC-E1 (estados Sharing con dirección, cambio de
     dirección tras `ApplySnapshot`, y Starting/Stopped/Error/NoPrivateNetwork
     sin QR)

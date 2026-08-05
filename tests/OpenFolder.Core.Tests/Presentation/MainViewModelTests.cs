@@ -72,6 +72,59 @@ public sealed class MainViewModelTests
         Assert.IsTrue(viewModel.CanStart);
     }
 
+    [STATestMethod]
+    public void SharingSnapshotExposesQrCodeForPrimaryAddress()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        Assert.IsTrue(viewModel.IsQrCodeVisible);
+        Assert.AreEqual(viewModel.PrimaryIpAddress, viewModel.QrCodeAddress);
+        Assert.IsNotNull(viewModel.QrCodeImage);
+    }
+
+    [STATestMethod]
+    public void NoCompatibleNetworkHidesQrCode()
+    {
+        MainViewModel viewModel = CreateViewModel(
+            RuntimeSnapshot.NoPrivateNetwork());
+
+        Assert.IsFalse(viewModel.IsQrCodeVisible);
+        Assert.IsNull(viewModel.QrCodeAddress);
+        Assert.IsNull(viewModel.QrCodeImage);
+    }
+
+    [STATestMethod]
+    public void StoppedAndErrorHideQrCodeAfterSharing()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        viewModel.ApplySnapshot(RuntimeSnapshot.Stopped());
+        Assert.IsFalse(viewModel.IsQrCodeVisible);
+        Assert.IsNull(viewModel.QrCodeImage);
+
+        viewModel.ApplySnapshot(RuntimeSnapshot.Error(EngineFailureCode.Exited));
+        Assert.IsFalse(viewModel.IsQrCodeVisible);
+        Assert.IsNull(viewModel.QrCodeImage);
+    }
+
+    [STATestMethod]
+    public void QrCodeAddressUpdatesWhenPrimaryAddressChanges()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+        Uri firstAddress = viewModel.QrCodeAddress!;
+
+        RuntimeSnapshot changed = RuntimeSnapshot.Sharing(
+            new Uri("http://clase.local:8080/"),
+            new Uri("http://10.0.0.99:8080/"),
+            [],
+            AliasStatus.Published);
+        viewModel.ApplySnapshot(changed);
+
+        Assert.AreNotEqual(firstAddress, viewModel.QrCodeAddress);
+        Assert.AreEqual(new Uri("http://10.0.0.99:8080/"), viewModel.QrCodeAddress);
+        Assert.IsNotNull(viewModel.QrCodeImage);
+    }
+
     [TestMethod]
     public void UnexpectedExitAllowsOnlyOneManualRestart()
     {
