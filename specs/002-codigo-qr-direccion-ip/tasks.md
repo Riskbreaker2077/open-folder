@@ -1,6 +1,11 @@
 # Tasks: Código QR de la dirección IP
 
-Status: Approved — Gate 3 passed
+Status: Approved — Gate 3 passed; Gate 5 documental pendiente de
+  reauditoría (TASK-009). La republicación del portable (TASK-008) se
+  completó con SDK .NET 10.0.302 x64; la verificación humana del QR
+  se documenta en `acceptance-results.md` cuando se complete TASK-110
+  del feature 001.
+Version: 0.2.0
 Last updated: 2026-08-05
 
 ## Plan reference
@@ -55,8 +60,13 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
   - Depends on: TASK-006
 
-- [ ] **TASK-008** [S] Republicar el portable para prueba humana
+- [x] **TASK-008** [S] Republicar el portable para prueba humana
   - Files: artefactos ignorados bajo `artifacts/human-test/`
+  - El portable win-x64 autocontenido se regenera con SDK .NET 10.0.302
+    x64 en `artifacts/human-test/open-folder/OpenFolder.exe` y se
+    reempaqueta como `artifacts/human-test/OpenFolder-win-x64.zip`. La
+    suite asociada (TASK-094 del feature 001) está verde: 173 unit + 33
+    integration + 2 omitidos.
   - Depends on: TASK-007
 
 - [ ] **TASK-009** [S] Validar suite completa y matriz de trazabilidad
