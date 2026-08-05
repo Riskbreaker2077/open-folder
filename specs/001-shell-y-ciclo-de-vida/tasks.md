@@ -717,7 +717,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     registra la estructura y la dependencia.
   - Depends on: TASK-098
 
-- [ ] **TASK-100** [S] Tests del publicador mDNS con nombre del equipo
+- [x] **TASK-100** [S] Tests del publicador mDNS con nombre del equipo
   - Files: `tests/OpenFolder.IntegrationTests/Windows/WindowsMdnsPublisherTests.cs`
   - Tests: el `hostName` pasado a `DnsServiceConstructInstance` es
     `<computername>.local`; el nombre de instancia es
@@ -725,7 +725,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     settings es rechazado antes de invocar la API nativa.
   - Depends on: TASK-099
 
-- [ ] **TASK-101** [M] `WindowsMdnsPublisher` y `DnsServiceInterop`
+- [x] **TASK-101** [M] `WindowsMdnsPublisher` y `DnsServiceInterop`
     publican con el nombre del equipo
   - Files: `src/OpenFolder.App/Windows/Networking/WindowsMdnsPublisher.cs`,
     `src/OpenFolder.App/Windows/Networking/DnsServiceInterop.cs`
@@ -737,7 +737,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     nuevo.
   - Depends on: TASK-100
 
-- [ ] **TASK-102** [S] Tests del `RuntimeSnapshot` con `mdnsAddress`
+- [x] **TASK-102** [S] Tests del `RuntimeSnapshot` con `mdnsAddress`
   - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`
   - Tests: el factory `Sharing(mdnsAddress, primary, alternatives,
     aliasStatus, computer)` exige `mdnsAddress` cuando
@@ -746,7 +746,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     nombre no es utilizable.
   - Depends on: TASK-101
 
-- [ ] **TASK-103** [M] `RuntimeSnapshot` anade `mdnsAddress` y reordena
+- [x] **TASK-103** [M] `RuntimeSnapshot` anade `mdnsAddress` y reordena
     el factory
   - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`
   - Introduce la propiedad `MdnsAddress` (Uri?) y renombra el
@@ -755,7 +755,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     siempre `null` para no romper consumidores existentes.
   - Depends on: TASK-102
 
-- [ ] **TASK-104** [S] Tests de propagación de `MdnsAddress` en arranque
+- [x] **TASK-104** [S] Tests de propagación de `MdnsAddress` en arranque
     y reconciliación
   - Files:
     `tests/OpenFolder.IntegrationTests/App/BootstrapCoordinatorTests.cs`,
@@ -765,7 +765,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     hasta nueva confirmación.
   - Depends on: TASK-103
 
-- [ ] **TASK-105** [M] `BootstrapCoordinator` y `NetworkReconciler`
+- [x] **TASK-105** [M] `BootstrapCoordinator` y `NetworkReconciler`
     propagan `MdnsAddress`
   - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
     `src/OpenFolder.App/Bootstrap/NetworkReconciler.cs`
@@ -775,7 +775,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     conserva el valor en preferencias para compatibilidad.
   - Depends on: TASK-104
 
-- [ ] **TASK-106** [S] Tests del ViewModel sin editor de alias
+- [x] **TASK-106** [S] Tests del ViewModel sin editor de alias
   - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
   - Tests: `MdnsAddress` se expone cuando `AliasStatus.Published`;
     `AliasAddress` siempre es `null` tras la Enmienda 4; no existe
@@ -784,25 +784,21 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     para `MdnsAddress` y la dirección por IP principal.
   - Depends on: TASK-103
 
-- [ ] **TASK-107** [M] `MainViewModel` y `App.xaml.cs` retiran el
-    editor de alias
+- [~] **TASK-107** [M] `MainViewModel` y `App.xaml.cs` retiran el
+    editor de alias — **SUPERSEDIDA por la Enmienda 5**
   - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`,
     `src/OpenFolder.App/App.xaml.cs`
-  - Reemplaza la propiedad `AliasAddress` por `MdnsAddress`. Elimina
-    `editableAlias`, `EditableAlias`, `SaveAliasAsync`,
-    `TryBeginManualRestart` (si quedó atado al alias) y el parámetro
-    `updateAlias` del constructor; conecta un no-op `Func<...>` que
-    registra el alias en `settings.json` sin propagarlo a la red.
+  - La Enmienda 5 devuelve el alias editable y publicado, por lo que la
+    retirada del editor ya no procede. De esta tarea solo se conserva la
+    adición de la propiedad `MdnsAddress`, que pasa a TASK-120. El trabajo
+    sin confirmar en `MainViewModel.cs` se revierte allí.
   - Depends on: TASK-106
 
-- [ ] **TASK-108** [S] `MainWindow.xaml` oculta el editor y muestra
-    `MdnsAddress`
+- [~] **TASK-108** [S] `MainWindow.xaml` oculta el editor y muestra
+    `MdnsAddress` — **SUPERSEDIDA por la Enmienda 5**
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
-  - Retira el bloque "Nombre del equipo / Alias" editable, el boton
-    "Guardar alias" y todas las dependencias a `AliasAddress`. Anade un
-    nuevo bloque ligado a `MdnsAddress` que solo muestra el texto y la
-    accion de copiar. Mantiene el comportamiento de `ComputerNameAddress`
-    y de las alternativas.
+  - El editor de alias permanece visible. La parte útil (mostrar
+    `MdnsAddress` junto a las demás direcciones) pasa a TASK-121.
   - Depends on: TASK-107
 
 - [ ] **TASK-109** [M] Validar la suite y republicar el portable
@@ -812,17 +808,105 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     evidencia humana adicional.
   - `dotnet.exe build OpenFolder.sln` y `dotnet.exe test
     OpenFolder.sln` en verde; republica el portable autocontenido
-    win-x64. Bloqueado si el SDK .NET 10 no esta disponible.
-  - Depends on: TASK-108
+    win-x64. Bloqueado si el SDK .NET 10 no esta disponible. Cubre el
+    cierre conjunto de las Enmiendas 4 y 5.
+  - Depends on: TASK-121
 
 - [ ] **TASK-110** [S] Reauditar trazabilidad y matriz de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
     `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
-  - Anade AC-X4 al resumen, marca AC-7 con la nueva semantica y AC-8
-    como compatibilidad, registra el drift historico formalizado
-    (alias dejado de publicarse) y el resultado de la republicación
-    cuando se complete TASK-109.
+  - Registra AC-18 y AC-19, la nueva semantica de AC-7 y AC-8, AC-X4
+    como `[SUPERSEDED]`, el drift historico formalizado y el resultado
+    de la republicación cuando se complete TASK-109.
   - Depends on: TASK-109
+
+## Enmienda 5 — responder mDNS propio y regreso del alias
+
+- [ ] **TASK-111** [S] Tests del formato de mensajes mDNS
+  - Files: `tests/OpenFolder.Core.Tests/Networking/MdnsMessageTests.cs`
+  - Tests: parsear una consulta legacy (puerto origen != 5353) y una
+    normal; extraer `QNAME`/`QTYPE`; ignorar respuestas entrantes
+    (bit QR activo), nombres ajenos y tipos distintos de `A`/`ANY`;
+    construir una respuesta `A` con TTL 10 s sin *cache-flush* para la
+    legacy (repitiendo la sección Question y el identificador original)
+    y TTL 120 s con *cache-flush* para la normal.
+  - Depends on: TASK-106
+
+- [ ] **TASK-112** [M] `MdnsMessage` implementa parseo y construcción
+  - Files: `src/OpenFolder.Core/Networking/MdnsMessage.cs`
+  - Lógica pura sin E/S: `TryParseQuestion` y `BuildAnswer`. Valida
+    longitudes antes de leer, rechaza etiquetas mayores de 63 bytes y
+    paquetes truncados, y nunca lanza ante entrada malformada
+    (constitución §5.7, entradas no confiables).
+  - Depends on: TASK-111
+
+- [ ] **TASK-113** [S] Tests del ciclo de vida del responder
+  - Files: `tests/OpenFolder.Core.Tests/Networking/MdnsResponderTests.cs`
+  - Tests: responde por `<alias>.local` y `<computername>.local` y por
+    nada más; `StartAsync` sobre un puerto ocupado devuelve
+    `Unavailable`; `PartiallyActive` cuando solo una interfaz se activa;
+    reiniciar con otro alias deja de responder por el anterior;
+    `DisposeAsync` libera el socket.
+  - Depends on: TASK-112
+
+- [ ] **TASK-114** [M] `MdnsResponder` atiende consultas
+  - Files: `src/OpenFolder.Core/Networking/MdnsResponder.cs`
+  - Socket UDP con `SO_REUSEADDR` y membresía a 224.0.0.251 por
+    interfaz aprobada; bucle de recepción cancelable; unicast al puerto
+    de origen para consultas legacy y multicast para las normales.
+    Responde solo con IPv4 aprobadas y no registra el contenido de las
+    consultas ni las direcciones de los clientes.
+  - Depends on: TASK-113
+
+- [ ] **TASK-115** [S] Tests del snapshot con alias reactivado
+  - Files: `tests/OpenFolder.Core.Tests/Runtime/RuntimeSnapshotTests.cs`
+  - Tests: `Sharing` completa `aliasAddress` cuando el responder está
+    `Active` y lo deja `null` con `PartiallyActive` o `Unavailable`;
+    `aliasStatus` refleja el responder y no la publicación DNS-SD;
+    `mdnsAddress` conserva su semántica de la Enmienda 4.
+  - Depends on: TASK-114
+
+- [ ] **TASK-116** [M] `RuntimeSnapshot` reactiva `aliasAddress`
+  - Files: `src/OpenFolder.Core/Runtime/RuntimeSnapshot.cs`
+  - Deja de forzar `null` en `aliasAddress` y lo deriva del estado del
+    responder. Mantiene inmutabilidad y las factorías nombradas.
+  - Depends on: TASK-115
+
+- [ ] **TASK-117** [S] Tests de arranque y reconciliación con responder
+  - Files: `tests/OpenFolder.Core.Tests/Runtime/NetworkReconcilerTests.cs`
+  - Tests: el arranque activa el responder tras confirmar el grupo; un
+    cambio de red o de alias lo reinicia con los nombres nuevos; un fallo
+    del responder no impide compartir por IP (AC-19).
+  - Depends on: TASK-116
+
+- [ ] **TASK-118** [M] `BootstrapCoordinator` y `NetworkReconciler`
+    gobiernan el responder
+  - Files: `src/OpenFolder.App/Bootstrap/BootstrapCoordinator.cs`,
+    `src/OpenFolder.Core/Runtime/NetworkReconciler.cs`
+  - Arranca y detiene el responder junto a la publicación DNS-SD, y
+    propaga su estado al `RuntimeSnapshot`. Punto único de re-arranque.
+  - Depends on: TASK-117
+
+- [ ] **TASK-119** [S] Tests del ViewModel con alias restaurado
+  - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`
+  - Tests: `AliasAddress` y `MdnsAddress` coexisten; `EditableAlias` y
+    el guardado vuelven a existir; un alias inválido conserva el
+    anterior y muestra el mensaje en español (AC-E2).
+  - Depends on: TASK-118
+
+- [ ] **TASK-120** [M] `MainViewModel` y `App.xaml.cs` restauran el alias
+  - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`,
+    `src/OpenFolder.App/App.xaml.cs`
+  - Revierte el trabajo sin confirmar de TASK-107 conservando la
+    propiedad `MdnsAddress`, y vuelve a conectar `updateAlias` al
+    reinicio del responder.
+  - Depends on: TASK-119
+
+- [ ] **TASK-121** [S] `MainWindow.xaml` muestra alias y `MdnsAddress`
+  - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
+  - Conserva el editor de alias y añade el bloque de `MdnsAddress` con
+    su acción de copiar, sin ocultar la IP de respaldo.
+  - Depends on: TASK-120
 
 ## Grafo resumido
 
