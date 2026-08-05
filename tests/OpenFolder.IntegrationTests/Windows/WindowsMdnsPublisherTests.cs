@@ -12,16 +12,34 @@ public sealed class WindowsMdnsPublisherTests
         await using var publisher = new WindowsMdnsPublisher();
 
         MdnsPublishResult result = await publisher.PublishAsync(
-            "clase",
+            Environment.MachineName,
             8080,
             Array.Empty<NetworkCandidate>());
 
         Assert.AreEqual(MdnsPublishStatus.Unavailable, result.Status);
-        Assert.IsNull(result.AliasAddress);
+        Assert.IsNull(result.HostAddress);
     }
 
     [TestMethod]
-    public async Task PublishAsyncRegistersAndRemovesAliasOnApprovedWindowsInterfaces()
+    public void PublishAsyncRejectsInvalidComputerName()
+    {
+        using var publisher = new WindowsMdnsPublisher();
+
+        Assert.ThrowsExactly<ArgumentException>(
+            () => publisher.PublishAsync(
+                "-starts-with-hyphen",
+                8080,
+                Array.Empty<NetworkCandidate>()));
+
+        Assert.ThrowsExactly<ArgumentException>(
+            () => publisher.PublishAsync(
+                "with spaces",
+                8080,
+                Array.Empty<NetworkCandidate>()));
+    }
+
+    [TestMethod]
+    public async Task PublishAsyncRegistersAndRemovesHostOnApprovedWindowsInterfaces()
     {
         using var inventory = new WindowsNetworkInventory();
         IReadOnlyList<NetworkCandidate> approved =
@@ -32,16 +50,18 @@ public sealed class WindowsMdnsPublisherTests
             return;
         }
 
-        string alias = $"clase-{Guid.NewGuid():N}"[..24];
+        string computerName = $"test-{Guid.NewGuid():N}"[..18];
         await using var publisher = new WindowsMdnsPublisher();
 
         MdnsPublishResult result = await publisher.PublishAsync(
-            alias,
+            computerName,
             8080,
             approved);
 
         Assert.AreEqual(MdnsPublishStatus.Published, result.Status);
-        Assert.AreEqual(new Uri($"http://{alias}.local:8080/"), result.AliasAddress);
+        Assert.AreEqual(
+            new Uri($"http://{computerName}.local:8080/"),
+            result.HostAddress);
         Assert.IsTrue(publisher.IsPublished);
 
         await publisher.UnpublishAsync();
