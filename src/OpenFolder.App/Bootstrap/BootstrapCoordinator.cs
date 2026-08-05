@@ -29,7 +29,7 @@ public sealed class BootstrapCoordinator
         int,
         IReadOnlyCollection<NetworkCandidate>,
         CancellationToken,
-        Task<MdnsPublishResult>> publishAlias;
+        Task<MdnsPublishResult>> publishHostName;
     private readonly bool diagnosticMode;
 
     public BootstrapCoordinator(
@@ -43,7 +43,7 @@ public sealed class BootstrapCoordinator
             int,
             IReadOnlyCollection<NetworkCandidate>,
             CancellationToken,
-            Task<MdnsPublishResult>> publishAlias,
+            Task<MdnsPublishResult>> publishHostName,
         bool diagnosticMode = false)
     {
         ArgumentNullException.ThrowIfNull(settingsStore);
@@ -51,13 +51,13 @@ public sealed class BootstrapCoordinator
         ArgumentNullException.ThrowIfNull(engineGroup);
         ArgumentException.ThrowIfNullOrWhiteSpace(enginePackageRoot);
         ArgumentNullException.ThrowIfNull(getNetworkSnapshot);
-        ArgumentNullException.ThrowIfNull(publishAlias);
+        ArgumentNullException.ThrowIfNull(publishHostName);
         this.settingsStore = settingsStore;
         this.leaseStore = leaseStore;
         this.engineGroup = engineGroup;
         this.enginePackageRoot = Path.GetFullPath(enginePackageRoot);
         this.getNetworkSnapshot = getNetworkSnapshot;
-        this.publishAlias = publishAlias;
+        this.publishHostName = publishHostName;
         this.diagnosticMode = diagnosticMode;
     }
 
@@ -120,16 +120,16 @@ public sealed class BootstrapCoordinator
         RuntimeSnapshot runtime = engine.Snapshot;
         if (engine.Status == EngineGroupStatus.Started)
         {
-            MdnsPublishResult alias = await publishAlias(
-                settings.Alias,
+            MdnsPublishResult published = await publishHostName(
+                Environment.MachineName,
                 engine.Lease!.ExternalPort,
                 approved,
                 cancellationToken);
-            AliasStatus aliasStatus = alias.Status == MdnsPublishStatus.Published
+            AliasStatus aliasStatus = published.Status == MdnsPublishStatus.Published
                 ? AliasStatus.Published
                 : AliasStatus.Unavailable;
             runtime = RuntimeSnapshot.Sharing(
-                alias.AliasAddress,
+                published.HostAddress,
                 engine.Snapshot.PrimaryIpAddress!,
                 engine.Snapshot.AlternativeAddresses,
                 aliasStatus,

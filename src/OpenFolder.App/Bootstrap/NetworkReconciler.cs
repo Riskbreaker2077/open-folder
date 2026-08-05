@@ -16,7 +16,7 @@ public sealed class NetworkReconciler : IAsyncDisposable
         int,
         IReadOnlyCollection<NetworkCandidate>,
         CancellationToken,
-        Task<MdnsPublishResult>> publishAlias;
+        Task<MdnsPublishResult>> publishHostName;
     private readonly Func<CancellationToken, Task> unpublishAlias;
     private readonly Action<RuntimeSnapshot> applySnapshot;
     private readonly bool diagnosticMode;
@@ -33,7 +33,7 @@ public sealed class NetworkReconciler : IAsyncDisposable
             int,
             IReadOnlyCollection<NetworkCandidate>,
             CancellationToken,
-            Task<MdnsPublishResult>> publishAlias,
+            Task<MdnsPublishResult>> publishHostName,
         Func<CancellationToken, Task> unpublishAlias,
         Action<RuntimeSnapshot> applySnapshot,
         bool diagnosticMode = false)
@@ -41,13 +41,13 @@ public sealed class NetworkReconciler : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(engineGroup);
         ArgumentNullException.ThrowIfNull(getSnapshot);
         ArgumentNullException.ThrowIfNull(getSettings);
-        ArgumentNullException.ThrowIfNull(publishAlias);
+        ArgumentNullException.ThrowIfNull(publishHostName);
         ArgumentNullException.ThrowIfNull(unpublishAlias);
         ArgumentNullException.ThrowIfNull(applySnapshot);
         this.engineGroup = engineGroup;
         this.getSnapshot = getSnapshot;
         this.getSettings = getSettings;
-        this.publishAlias = publishAlias;
+        this.publishHostName = publishHostName;
         this.unpublishAlias = unpublishAlias;
         this.applySnapshot = applySnapshot;
         this.diagnosticMode = diagnosticMode;
@@ -93,13 +93,13 @@ public sealed class NetworkReconciler : IAsyncDisposable
                 return started.Snapshot;
             }
 
-            MdnsPublishResult published = await publishAlias(
-                settings.Alias,
+            MdnsPublishResult published = await publishHostName(
+                Environment.MachineName,
                 started.Lease!.ExternalPort,
                 selected,
                 linked.Token);
             RuntimeSnapshot snapshot = RuntimeSnapshot.Sharing(
-                published.AliasAddress,
+                published.HostAddress,
                 started.Snapshot.PrimaryIpAddress!,
                 started.Snapshot.AlternativeAddresses,
                 published.Status == MdnsPublishStatus.Published
