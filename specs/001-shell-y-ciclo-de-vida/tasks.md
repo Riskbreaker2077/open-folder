@@ -4,9 +4,10 @@ Status: Gate 3 passed; amendments 1–4 approved; Gate 5 documental completo
   (TASK-056/057 + TASK-095 reauditado, 31/31 MUST + 1/1 SHOULD con
   trazabilidad); TASK-094 (build verde y republicación del portable
   enmendado post-Enmienda 3) pendiente del SDK .NET 10 en la máquina
-  actual. Las tareas de implementación de la Enmienda 4 (TASK-100..) están
-  pendientes de priorización con el responsable.
-Version: 1.9.0
+  actual. TASK-090..093 de la Enmienda 3 cerrados en esta sesión.
+  TASK-109/TASK-110 siguen pendientes del cierre conjunto de Enmiendas
+  4 y 5 (republicación y reauditoría).
+Version: 1.10.0
 Last updated: 2026-08-05
 
 ## Plan reference
@@ -632,7 +633,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Satisfies: estructura Gate 3 para los pasos restantes (test-first,
     implementación, validación, republicación, trazabilidad).
 
-- [ ] **TASK-090** [S] [P] Escribir pruebas del marcador visible y la etiqueta
+- [x] **TASK-090** [S] [P] Escribir pruebas del marcador visible y la etiqueta
   - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`,
     `tests/OpenFolder.Core.Tests/Presentation/QrCodeImageFactoryTests.cs`,
     `tests/OpenFolder.Core.Tests/Presentation/UiTextTests.cs`
@@ -641,27 +642,33 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     "Código QR" proviene de `UiText.QrLabel` y que el marcador
     "QR no disponible" proviene de `UiText.QrUnavailable`.
   - Contract: ninguno LOCKED modificado.
+  - Implementación parcial en commit `2103695` (ViewModel y factorías);
+    tests de `UiText` añadidos al cerrar la tarea tras TASK-091.
   - Depends on: TASK-089
 
-- [ ] **TASK-091** [S] Anadir textos visibles del código QR a `UiText`
+- [x] **TASK-091** [S] Anadir textos visibles del código QR a `UiText`
   - Files: `src/OpenFolder.App/Presentation/UiText.cs`
   - Anade funciones `QrLabel()` y `QrUnavailable()` en espanol. No modifica
     textos existentes ni cambia el contrato de errores.
+  - Implementado en commit `5a1a8bb`; la actualización de `tasks.md` se
+    difiere hasta el cierre conjunto de TASK-090..093.
   - Depends on: TASK-090
 
-- [ ] **TASK-092** [S] Render visible del marcador y la etiqueta centrada
+- [x] **TASK-092** [S] Render visible del marcador y la etiqueta centrada
   - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
   - Reemplaza el literal "Escanéalo con la tablet" por el binding a
     `UiText.QrLabel` y anade el `TextBlock` marcador ligado a
     `IsQrCodeUnavailable`. Mantiene el comportamiento de `IsQrCodeVisible`.
+  - Implementado en commit `5e39715`.
   - Depends on: TASK-091
 
-- [ ] **TASK-093** [M] Completar el refactor de `MainViewModel` para QR
+- [x] **TASK-093** [M] Completar el refactor de `MainViewModel` para QR
   - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`
   - Introduce `ResolveQrCodeAddress`, `CreateQrCodeImage`, `IsQrCodeUnavailable`,
     memoización del `QrCodeImage` por snapshot y notificaciones de los bindings.
     Garantiza que la excepción del generador se convierte en `null` y activa el
     marcador sin lanzar.
+  - Implementado en commit `7b7b6a2`.
   - Depends on: TASK-090
 
 - [ ] **TASK-094** [S] Validar la suite completa y republicar el portable
@@ -959,6 +966,15 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.10.0 — 2026-08-05
+
+- Cierre en `tasks.md` de TASK-090..093 (implementación Enmienda 3).
+- Anadido `tests/OpenFolder.Core.Tests/Presentation/UiTextTests.cs`
+  cubriendo `UiText.QrLabel` y `UiText.QrUnavailable`; las pruebas del
+  ViewModel y de las factorías ya existían en commits previos.
+- TASK-094 (republicación portable post-Enmienda 3) y TASK-109/110
+  (cierre conjunto Enmiendas 4 y 5) siguen pendientes del SDK .NET 10.
 
 ### 1.8.0 — 2026-08-05
 
