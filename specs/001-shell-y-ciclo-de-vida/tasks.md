@@ -832,7 +832,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     y TTL 120 s con *cache-flush* para la normal.
   - Depends on: TASK-106
 
-- [ ] **TASK-112** [M] `MdnsMessage` implementa parseo y construcción
+- [x] **TASK-112** [M] `MdnsMessage` implementa parseo y construcción
   - Files: `src/OpenFolder.Core/Networking/MdnsMessage.cs`
   - Lógica pura sin E/S: `TryParseQuestion` y `BuildAnswer`. Valida
     longitudes antes de leer, rechaza etiquetas mayores de 63 bytes y
