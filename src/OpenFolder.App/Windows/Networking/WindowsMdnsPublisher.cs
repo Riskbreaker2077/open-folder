@@ -1,5 +1,5 @@
+using System.Text.RegularExpressions;
 using OpenFolder.Core.Networking;
-using OpenFolder.Core.Settings;
 
 namespace OpenFolder.App.Windows.Networking;
 
@@ -12,7 +12,7 @@ public enum MdnsPublishStatus
 
 public sealed record MdnsPublishResult(
     MdnsPublishStatus Status,
-    Uri? AliasAddress);
+    Uri? HostAddress);
 
 public sealed class WindowsMdnsPublisher : IAsyncDisposable
 {
@@ -24,16 +24,13 @@ public sealed class WindowsMdnsPublisher : IAsyncDisposable
         registration => registration.IsRegistered);
 
     public async Task<MdnsPublishResult> PublishAsync(
-        string alias,
+        string computerName,
         int port,
         IReadOnlyCollection<NetworkCandidate> interfaces,
         CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (!SettingsValidation.IsValidAlias(alias))
-        {
-            throw new ArgumentException("The alias is invalid.", nameof(alias));
-        }
+        string normalized = NormalizeComputerNameOrThrow(computerName);
 
         ArgumentOutOfRangeException.ThrowIfLessThan(port, 1024);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(port, 65535);
@@ -56,7 +53,7 @@ public sealed class WindowsMdnsPublisher : IAsyncDisposable
             foreach (NetworkCandidate candidate in approved)
             {
                 var registration = new DnsServiceInterop.Registration(
-                    alias,
+                    normalized,
                     candidate.Address,
                     port,
                     candidate.InterfaceIndex);
@@ -90,13 +87,31 @@ public sealed class WindowsMdnsPublisher : IAsyncDisposable
 
             return new MdnsPublishResult(
                 MdnsPublishStatus.Published,
-                new Uri($"http://{alias}.local:{port}/"));
+                new Uri($"http://{normalized}.local:{port}/"));
         }
         finally
         {
             gate.Release();
         }
     }
+
+    internal static string NormalizeComputerNameOrThrow(string computerName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(computerName);
+        string normalized = computerName.ToLowerInvariant();
+        if (!ComputerNamePattern().IsMatch(normalized))
+        {
+            throw new ArgumentException(
+                "The computer name must be a valid DNS label (1-63 ASCII letters, digits or hyphens, no leading/trailing hyphen).",
+                nameof(computerName));
+        }
+        return normalized;
+    }
+
+    [GeneratedRegex(
+        "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex ComputerNamePattern();
 
     public async Task UnpublishAsync(
         CancellationToken cancellationToken = default)

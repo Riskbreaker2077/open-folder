@@ -25,7 +25,7 @@ internal static partial class DnsServiceInterop
         internal bool IsRegistered => registered;
 
         internal Registration(
-            string alias,
+            string computerName,
             IPAddress address,
             int port,
             int interfaceIndex)
@@ -36,8 +36,8 @@ internal static partial class DnsServiceInterop
             {
                 Marshal.Copy(addressBytes, 0, ipv4Address, addressBytes.Length);
                 instance = DnsServiceConstructInstance(
-                    "Open Folder._http._tcp.local",
-                    $"{alias}.local",
+                    $"Open Folder-{computerName}._http._tcp.local",
+                    $"{computerName}.local",
                     ipv4Address,
                     IntPtr.Zero,
                     checked((ushort)port),
