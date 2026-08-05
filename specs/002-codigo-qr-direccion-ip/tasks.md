@@ -9,7 +9,7 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
 
 ## Tasks
 
-- [ ] **TASK-001** [S] Escribir pruebas de `QrModuleMatrix`
+- [x] **TASK-001** [S] Escribir pruebas de `QrModuleMatrix`
   - Tests: AC-1, AC-NF1; validación de `address` nulo/no-HTTP según
     `contracts/qr-code-generation.md`
   - Files: `tests/OpenFolder.Core.Tests/Networking/QrModuleMatrixTests.cs`
