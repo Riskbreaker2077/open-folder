@@ -164,6 +164,69 @@ public sealed class BootstrapCoordinatorTests
         Assert.IsTrue(result.RequiresPublicNetworkNotice);
     }
 
+    [TestMethod]
+    public async Task HealthyEngineAuthorizesWindowOnlyAfterHostNameResult()
+    {
+        string engineDirectory = Path.Combine(repositoryRoot, "engines", "hfs");
+        EngineLeaseStore leaseStore = new(leasePath);
+        await using var group = new EngineGroup(
+            engineDirectory,
+            Path.Combine(testRoot, "runtime"),
+            leaseStore);
+        NetworkCandidate loopback = LoopbackCandidate();
+        Uri? observedMdns = null;
+        var bootstrap = new BootstrapCoordinator(
+            new SettingsStore(settingsPath, documents),
+            leaseStore,
+            group,
+            engineDirectory,
+            () => [loopback],
+            (computerName, port, _, _) =>
+            {
+                observedMdns = new Uri($"http://{computerName}.local:{port}/");
+                return Task.FromResult(new MdnsPublishResult(
+                    MdnsPublishStatus.Published,
+                    observedMdns));
+            },
+            diagnosticMode: true);
+
+        BootstrapResult result = await bootstrap.StartAsync();
+
+        Assert.IsNotNull(observedMdns);
+        Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
+        Assert.AreEqual(AliasStatus.Published, result.Snapshot.AliasStatus);
+        Assert.IsNull(result.Snapshot.AliasAddress);
+        Assert.AreEqual(observedMdns, result.Snapshot.MdnsAddress);
+    }
+
+    [TestMethod]
+    public async Task UnreachableHostNamePublishesUnavailableWithoutAlias()
+    {
+        string engineDirectory = Path.Combine(repositoryRoot, "engines", "hfs");
+        EngineLeaseStore leaseStore = new(leasePath);
+        await using var group = new EngineGroup(
+            engineDirectory,
+            Path.Combine(testRoot, "runtime"),
+            leaseStore);
+        NetworkCandidate loopback = LoopbackCandidate();
+        var bootstrap = new BootstrapCoordinator(
+            new SettingsStore(settingsPath, documents),
+            leaseStore,
+            group,
+            engineDirectory,
+            () => [loopback],
+            (_, _, _, _) => Task.FromResult(
+                new MdnsPublishResult(MdnsPublishStatus.Unavailable, null)),
+            diagnosticMode: true);
+
+        BootstrapResult result = await bootstrap.StartAsync();
+
+        Assert.AreEqual(RuntimeState.Sharing, result.Snapshot.State);
+        Assert.AreEqual(AliasStatus.Unavailable, result.Snapshot.AliasStatus);
+        Assert.IsNull(result.Snapshot.MdnsAddress);
+        Assert.IsNull(result.Snapshot.AliasAddress);
+    }
+
     private BootstrapCoordinator CreateBootstrap(
         EngineGroup group,
         EngineLeaseStore leaseStore,

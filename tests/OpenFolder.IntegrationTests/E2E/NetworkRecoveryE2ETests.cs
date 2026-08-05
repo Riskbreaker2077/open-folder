@@ -50,6 +50,12 @@ public sealed class NetworkRecoveryE2ETests
         RuntimeSnapshot sharing = await reconciler.ReconcileAsync();
         Assert.AreEqual(RuntimeState.Sharing, sharing.State);
         Assert.AreEqual(AliasStatus.Published, sharing.AliasStatus);
+        Assert.IsNull(sharing.AliasAddress);
+        Assert.AreEqual(
+            ComputerNameAddress.Build(
+                Environment.MachineName,
+                sharing.PrimaryIpAddress!.Port)!,
+            sharing.MdnsAddress);
         Assert.AreEqual(
             ComputerNameAddress.Build(
                 Environment.MachineName,
