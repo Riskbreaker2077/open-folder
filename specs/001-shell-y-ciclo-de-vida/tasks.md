@@ -1,9 +1,9 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
-Status: Gate 3 passed; amendment 1 approved; Gate 5 documental completo
-  (TASK-056/057), pendiente de aprobación del responsable
-Version: 1.7.0
-Last updated: 2026-08-04
+Status: Gate 3 passed; amendments 1–3 approved; Gate 5 documental completo
+  (TASK-056/057), pendiente de reauditoría tras Enmienda 3 (TASK-095)
+Version: 1.8.0
+Last updated: 2026-08-05
 
 ## Plan reference
 
@@ -606,6 +606,73 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Depends on: TASK-056
   - Satisfies: Gate 5 documental; no implementa funcionalidad.
 
+## 10. Enmienda 3 — visualización local del código QR
+
+- [x] **TASK-087** [S] Propagar la Enmienda 3 a especificación, plan y modelo
+  - Files: `spec.md`, `plan.md`, `data-model.md`
+  - Depends on: aprobación de impacto del 2026-08-05
+  - Satisfies: AC-17 [MUST] y alineación con Gate 2.
+  - Nota: el código de generación existía antes de la enmienda (drift
+    documentado en `traceability.md`); esta tarea formaliza el alcance, no
+    introduce la dependencia por primera vez.
+
+- [x] **TASK-088** [S] Registrar la decisión de la Enmienda 3
+  - Files: `decision-log.md`
+  - Depends on: TASK-087
+  - Satisfies: rastro de la decisión tomada y de la justificación de la
+    dependencia única añadida (`QRCoder` 1.8.0 MIT).
+
+- [x] **TASK-089** [S] Anadir las tareas de la Enmienda 3 a `tasks.md`
+  - Files: `tasks.md`
+  - Depends on: TASK-088
+  - Satisfies: estructura Gate 3 para los pasos restantes (test-first,
+    implementación, validación, republicación, trazabilidad).
+
+- [ ] **TASK-090** [S] [P] Escribir pruebas del marcador visible y la etiqueta
+  - Files: `tests/OpenFolder.Core.Tests/Presentation/MainViewModelTests.cs`,
+    `tests/OpenFolder.Core.Tests/Presentation/QrCodeImageFactoryTests.cs`,
+    `tests/OpenFolder.Core.Tests/Presentation/UiTextTests.cs`
+  - Tests: AC-17. Verifica que `IsQrCodeUnavailable` se activa cuando falla
+    la generación, que `IsQrCodeVisible` lo desactiva, que el texto
+    "Código QR" proviene de `UiText.QrLabel` y que el marcador
+    "QR no disponible" proviene de `UiText.QrUnavailable`.
+  - Contract: ninguno LOCKED modificado.
+  - Depends on: TASK-089
+
+- [ ] **TASK-091** [S] Anadir textos visibles del código QR a `UiText`
+  - Files: `src/OpenFolder.App/Presentation/UiText.cs`
+  - Anade funciones `QrLabel()` y `QrUnavailable()` en espanol. No modifica
+    textos existentes ni cambia el contrato de errores.
+  - Depends on: TASK-090
+
+- [ ] **TASK-092** [S] Render visible del marcador y la etiqueta centrada
+  - Files: `src/OpenFolder.App/Presentation/MainWindow.xaml`
+  - Reemplaza el literal "Escanéalo con la tablet" por el binding a
+    `UiText.QrLabel` y anade el `TextBlock` marcador ligado a
+    `IsQrCodeUnavailable`. Mantiene el comportamiento de `IsQrCodeVisible`.
+  - Depends on: TASK-091
+
+- [ ] **TASK-093** [M] Completar el refactor de `MainViewModel` para QR
+  - Files: `src/OpenFolder.App/Presentation/MainViewModel.cs`
+  - Introduce `ResolveQrCodeAddress`, `CreateQrCodeImage`, `IsQrCodeUnavailable`,
+    memoización del `QrCodeImage` por snapshot y notificaciones de los bindings.
+    Garantiza que la excepción del generador se convierte en `null` y activa el
+    marcador sin lanzar.
+  - Depends on: TASK-090
+
+- [ ] **TASK-094** [S] Validar la suite completa y republicar el portable
+  - Files: artefactos ignorados bajo `artifacts/human-test/`
+  - `dotnet.exe build OpenFolder.sln` y `dotnet.exe test OpenFolder.sln` en
+    verde; republica el portable autocontenido win-x64.
+  - Depends on: TASK-091, TASK-092, TASK-093
+
+- [ ] **TASK-095** [S] Actualizar trazabilidad y matriz de aceptación
+  - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
+    `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
+  - Anade la entrada de AC-17 con su prueba, implementación, contrato y
+    resultado; refresca el resumen (31/31 MUST) tras la Enmienda 3.
+  - Depends on: TASK-094
+
 ## Grafo resumido
 
 ```text
@@ -636,6 +703,10 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 073 -> 074 -> 075 -> 076 -> 077 -> 078 -> 079
 079 -> 080 -> 081 -> 082 -> 083
 {072,083} -> 084 -> 056
+087 -> 088 -> 089 -> 090
+089 -> 091
+089 -> 092 -> 093 -> 094
+{091,092,093} -> 094 -> 095
 ```
 
 ## Gate 3
@@ -650,6 +721,14 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.8.0 — 2026-08-05
+
+- Enmienda 3 aprobada: visualización local del código QR de la dirección IP
+  principal mientras el servicio está compartiendo.
+- Se anaden tareas para Gate 2 (TASK-087/088/089), implementación test-first
+  (TASK-090/091/092/093) y cierre (TASK-094/095).
+- Unica dependencia de produccion introducida: `QRCoder` 1.8.0 (MIT).
 
 ### 1.7.0 — 2026-08-04
 
