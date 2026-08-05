@@ -61,4 +61,8 @@ public static class UiText
             _ => "No se pudo completar la operación.",
         };
     }
+
+    public static string QrLabel() => "Código QR";
+
+    public static string QrUnavailable() => "QR no disponible";
 }
