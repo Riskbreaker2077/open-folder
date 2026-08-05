@@ -63,3 +63,23 @@
   independiente.
 - No se modifica DNS, firewall, router, perfil de red ni el modelo remoto de
   solo lectura.
+
+## 2026-08-05 — Enmienda 3: visualización local del código QR
+
+- El responsable aprobó mostrar localmente un código QR de la dirección IP
+  principal mientras el servicio esté compartiendo.
+- Solo se codifica la IP principal. Las direcciones por alias y nombre del
+  equipo permanecen en texto porque su disponibilidad depende de la red y un QR
+  estático no puede reflejar sus fallos.
+- Si la generación falla o la URI no es codificable, la imagen se omite y la
+  UI muestra el marcador "QR no disponible" bajo la etiqueta "Código QR"
+  centrada.
+- El QR se genera en local sin red ni telemetría. Ningún cliente remoto
+  recibe la imagen ni la URL.
+- Única dependencia añadida: `QRCoder` 1.8.0 (MIT, sin componentes nativos).
+  Se conserva el rechazo explícito a frameworks MVVM, DI, logger, ORM y
+  cliente mDNS; no se han introducido más paquetes NuGet de producción.
+- Trazabilidad: la funcionalidad ya existía como código antes de esta
+  enmienda. Esta decisión formaliza su alcance, etiqueta visible, marcador
+  de fallo y dependencia; las tareas en `tasks.md` cubren el cierre y la
+  verificación de build/tests.
