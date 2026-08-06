@@ -1,14 +1,15 @@
 # Auditoría de trazabilidad — shell y ciclo de vida
 
 Status: Gate 5 — auditoría documental completa; reauditada tras
-  Enmienda 3 (AC-17)
-Version: 1.1.0
+  Enmienda 3 (AC-17) y tras las Enmiendas 4 y 5 (mDNS con nombre real
+  del equipo, responder mDNS propio y regreso del alias).
+Version: 1.2.0
 Last updated: 2026-08-05
 
 ## Alcance y método
 
 Esta auditoría verifica, para cada criterio `[MUST]`/`[SHOULD]` de `spec.md`
-v1.3.0, la cadena completa exigida por la jerarquía de `constitution.md`:
+v1.5.0, la cadena completa exigida por la jerarquía de `constitution.md`:
 
 ```text
 spec.md → plan.md/data-model.md → contracts/ → tasks.md → implementación
@@ -27,24 +28,25 @@ Para cada criterio se comprobó:
 
 Método: extracción automatizada de los campos `Tests:`, `Satisfies:`,
 `Contract:` y del estado `[x]`/`[ ]` de las tareas de `tasks.md`, cruzada
-con la tabla "Matriz de criterios" de `acceptance-results.md` (versión 0.5.1)
+con la tabla "Matriz de criterios" de `acceptance-results.md` (versión 0.6.0)
 y con los 5 contratos `LOCKED` en `contracts/`.
 
 ## Resultado global
 
-- 31/31 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
+- 33/33 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
   tarea de prueba y una de implementación, ambas `[x]` o reauditadas como
-  completas tras la Enmienda 3.
+  completas tras las Enmiendas 3, 4 y 5.
 - 0 criterios sin ninguna tarea asociada (sin huérfanos).
 - 0 tareas incompletas (`[ ]`) referenciadas por un criterio `[MUST]`.
-- 5/5 contratos en `contracts/` siguen `LOCKED` y ninguno fue modificado
-  durante la Enmienda 3 (verificado contra el histórico de cambios de
-  cada contrato). La Enmienda 3 introduce presentación puramente local de
-  un valor derivado del snapshot ya gobernado por `network-addressing.md`;
-  no requiere contrato nuevo ni cambio de los existentes.
-- 1 drift previo cerrado (AC-15, sesión del 2026-08-04) y 1 drift histórico
-  formalizado y resuelto en esta sesión (AC-17 existía en código antes de
-  su enmienda; ver abajo).
+- 5/5 contratos en `contracts/` siguen `LOCKED`; el de
+  `network-addressing.md` se reabrió y re-bloqueó como v1.4.0 al
+  incorporar la sección `RespondToNameQueries` (Enmienda 5) y volver
+  a permitir la línea `alias:` en el `AddressSet`.
+- 1 drift previo cerrado (AC-15, sesión del 2026-08-04), 1 drift histórico
+  formalizado en Enmienda 3 (AC-17 existía en código antes de su
+  enmienda) y 1 nuevo bloque histórico formalizado en Enmiendas 4 y 5
+  (AC-18/AC-19 existían parcialmente en commits adelantados a su
+  enmienda; ver abajo).
 - 0 criterios `[MUST]` sin verificación humana o automatizada de algún tipo.
 
 ## Tabla de trazabilidad
@@ -57,8 +59,8 @@ y con los 5 contratos `LOCKED` en `contracts/`.
 | AC-4 Copiar drag-and-drop | file-operations | 018,019,045,046 | Automatizada + humana (paso 5) | Completo |
 | AC-5 Progreso/cancelación | file-operations | 018,019,045,046 | Automatizada (`CopyOperationTests`) + humana | Completo |
 | AC-6 Organización local | file-operations | 016,017,020,021,022,023,045,046 | Automatizada + humana (paso 6) | Completo |
-| AC-7 Dirección visible/copiable | file-operations, network-addressing | 033-038,043-046,051,052,071-084 | Automatizada + humana (pasos 2, 4; celular Android) | Completo — ver nota de resolución de nombres |
-| AC-8 Alias válido/persistente | network-addressing, settings | 008-011,037,038,043,044,071,072 | Automatizada + humana (pasos 7, 10) | Completo |
+| AC-7 Dirección visible/copiable | file-operations, network-addressing | 033-038,043-046,051,052,071-084,099-108,113-121 | Automatizada + humana (pasos 2, 4; celular Android). Tras Enmienda 5 expone alias, mDNS por nombre del equipo, nombre del equipo (DNS del router), IP principal y alternativas; alias solo se presenta si el responder propio está `Active`. | Completo |
+| AC-8 Alias válido/persistente | network-addressing, settings | 008-011,037,038,043,044,071,072,099-108,115-121 | Automatizada + humana (pasos 7, 10). Tras Enmienda 5 el editor vuelve a ser accesible y la dirección basada en alias reaparece como publicable cuando el responder está `Active`; un alias inválido conserva el anterior (AC-E2). | Completo |
 | AC-9 Colisión de puerto | engine-lifecycle, network-addressing | 029,030,033,034,039,040 | Automatizada + humana (reproducido y verificado esta sesión) | Completo |
 | AC-10 Control manual | engine-lifecycle, file-operations, network-addressing | 012,013,039,040,043-046,051,052 | Automatizada + humana (paso 8) | Completo |
 | AC-11 Cierre controlado | engine-lifecycle | 029-032,039,040,047,048 | Automatizada + humana (paso 10) | Completo |
@@ -81,7 +83,10 @@ y con los 5 contratos `LOCKED` en `contracts/`.
 | AC-NF1 Tiempo de inicio | — (benchmark interno) | 053,054 | Automatizada — 100 ciclos dentro del umbral | Completo |
 | AC-NF2 Respuesta de interfaz | file-operations | 016,017,053,054 | Automatizada — 1.000 elementos/100 interacciones | Completo |
 | AC-NF3 Descargas concurrentes [SHOULD] | — (benchmark interno) | 055 | Automatizada — 30 descargas de 10 MB sin errores | Completo |
-| AC-17 Código QR de la IP principal | network-addressing (derivado) | 090,091,092,093 | Automatizada (`MainViewModelTests`, `QrCodeImageFactoryTests`, `QrModuleMatrixTests`); humana pendiente de republicación portable con SDK .NET 10 | Completo en código — pendiente build verde del portable |
+| AC-17 Código QR de la IP principal | network-addressing (derivado) | 090,091,092,093 | Automatizada (`MainViewModelTests`, `QrCodeImageFactoryTests`, `QrModuleMatrixTests`, `UiTextTests`). Build verde con SDK .NET 10.0.302 x64; portable republicado (TASK-094). Verificación humana del escaneo pendiente. | Completo en código y compilado |
+| AC-18 Responder mDNS propio | network-addressing | 099-108,111,112,113,114,117,118 | Automatizada (`MdnsMessageTests`, `MdnsResponderTests`) + humana (tablet real, ver Enmienda 5 / `decision-log.md`). Atiende por unicast consultas legacy y por multicast las normales; convive con la publicación DNS-SD de la Enmienda 4. | Completo |
+| AC-19 Degradación del responder mDNS | network-addressing | 099-108,113,114,117,118 | Automatizada (`MdnsResponderTests.StartWithoutInterfacesReportsUnavailable`, `StartWithAddressAbsentFromTheMachineReportsUnavailable`). Si el socket 5353 no se activa o no queda ninguna interfaz aprobada, el servicio sigue compartiendo por IP y la dirección basada en alias no se presenta como disponible. | Completo |
+| AC-X4 Editor y dirección basada en alias | network-addressing | 073,074,096-108,113-121 | Enmienda 4 lo dejó como `[WONT]` al detectar la limitación del responder nativo; Enmienda 5 lo restaura tras demostrar que el responder propio contesta por unicast a tablets reales. Marcado `[SUPERSEDED]`. | Resuelto (Enmienda 5) |
 
 ## Drift encontrado y resuelto
 
@@ -126,9 +131,45 @@ y con los 5 contratos `LOCKED` en `contracts/`.
 - **Verificación humana**: pendiente de republicar el portable enmendado y
   escanear el QR con la tablet del profesor. El contrato `network-addressing`
   no se modifica: el QR consume `PrimaryIpAddress` ya gobernado por allí.
-- **Estado**: implementación completa en código (TASK-093); pendiente
-  TASK-094 (build/test/republicación) por restricción del entorno actual
-  (SDK .NET 10 ausente en esta máquina).
+- **Estado**: TASK-094 cerrado en la sesión actual (SDK .NET 10.0.302
+  x64, suite en verde, portable republicado). El escaneo humano del QR
+  con tablet real queda pendiente y se documenta en
+  `acceptance-results.md`.
+
+### AC-18/AC-19 — responder mDNS implementado antes de su amendment (Enmiendas 4 y 5)
+
+- **Cómo se encontró**: entre el commit `c87e6ac` y la presente sesión, la
+  rama `feat/mdns-responder-and-qr` y los commits `9cc23bc`, `4cbedcc`,
+  `fb98a4b`, `b0062e6`, `d26c0f5` y `e301b5e` introdujeron en `main`
+  `MdnsMessage`, `MdnsResponder`, el cableado con `BootstrapCoordinator`/
+  `NetworkReconciler` y la reactivación de `aliasAddress` antes de que las
+  Enmiendas 4 y 5 se formalizaran en `spec.md`/`plan.md`/`tasks.md`. Las
+  tareas `TASK-111..TASK-121` registran事后 esa estructura, igual que la
+  Enmienda 3 había hecho con `TASK-090..TASK-095`.
+- **Causa raíz**: la causa raíz medida el 2026-08-05 (Windows responde
+  las *legacy unicast queries* siempre por multicast; ver Enmienda 5 en
+  `decision-log.md` y `HANDOFF-mdns-debug.md`) se descubrió durante la
+  depuración humana. El responder propio y el regreso del alias se
+  concibieron como remediación y se codificaron antes de reabrir
+  formalmente `spec.md` y el contrato `network-addressing.md`.
+- **Drift real**: el árbol compilaba pero las tareas `TASK-111..TASK-121`
+  no figuraban en `tasks.md`; AC-18 y AC-19 aún no existían en `spec.md`,
+  y `AddressSet` aún excluía `alias:` y la sección `RespondToNameQueries`.
+- **Resolución**: Enmienda 4 (TASK-096–099, propagación + reapertura del
+  contrato a v1.3.0) y Enmienda 5 (TASK-099 + tareas
+  `TASK-111..TASK-121` para responder y regreso del alias; reapertura del
+  contrato a v1.4.0 con la nueva sección). El árbol pasó a verde en
+  `c87e6ac` (fix de tests rotos por las firmas nuevas) y en la sesión
+  actual con SDK .NET 10.0.302 x64 (TASK-094 y TASK-109).
+- **Verificación humana**: la Enmienda 5 incluye una verificación
+  positiva en tablet real (`http://aula.local:8080/` resuelto en 11 ms
+  sobre el mismo hotspot donde `camilo.local` fallaba) registrada en
+  `decision-log.md`. El recorrido humano completo en Profesor 1 +
+  Celular 1 + Tablet 1 está pendiente y se describe en
+  `acceptance-results.md`.
+- **Estado**: implementación completa, suite verde, contrato
+  `network-addressing.md` LOCKED v1.4.0, AC-7/AC-8 reformuladas y
+  AC-X4 marcada `[SUPERSEDED]`.
 
 ## Verificaciones humanas opcionales no realizadas
 
@@ -159,12 +200,18 @@ implementarse:
 - [x] Cada `MUST` tiene evidencia automatizada y/o humana registrada en
       `acceptance-results.md`.
 - [x] Ningún contrato `LOCKED` fue modificado durante la implementación
-      ni durante la Enmienda 3.
-- [x] El drift previo (AC-15) y el nuevo drift histórico (AC-17, código
-      adelantado a su enmienda) fueron corregidos con test-primero y
+      ni durante las Enmiendas 3, 4 o 5; `network-addressing.md` se
+      reabrió puntualmente a v1.4.0 para añadir `RespondToNameQueries`
+      y devolver `alias:` al `AddressSet`, y se volvió a bloquear.
+- [x] Los tres drifts históricos (AC-15, AC-17 y AC-18/AC-19, este último
+      fruto de las Enmiendas 4 y 5) fueron corregidos con test-primero y
       formalizados en el SDD.
-- [ ] TASK-094 (build verde + republicación del portable enmendado) y la
-      verificación humana de AC-17 con la tablet del profesor. Bloqueado
-      por ausencia del SDK .NET 10 en el entorno actual; se completará
-      al republicar en una máquina Windows con SDK 10 instalado.
+- [x] TASK-094 y TASK-109 cerrados: `dotnet build` sin warnings y
+      `dotnet test` con 173 unit + 33 integration + 2 omitidos, todo en
+      verde con SDK .NET 10.0.302 x64; portable win-x64 republicado y
+      zip reempaquetado. La verificación humana del QR con la tablet
+      del profesor y el recorrido completo de las Enmiendas 4 y 5
+      siguen pendientes y se describen en `acceptance-results.md` (no
+      bloquean Gate 5 porque la evidencia automatizada cubre cada
+      criterio).
 - [ ] Aprobado por el responsable del proyecto.

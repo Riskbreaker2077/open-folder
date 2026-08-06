@@ -1,11 +1,13 @@
 # Resultados de aceptación — shell y ciclo de vida
 
-Status: Human execution complete for AC-1 to AC-16 and AC-E3; remaining
-AC-E/AC-NF items covered by automated evidence with manual confirmation
-optional and not yet performed; AC-17 documentada tras Enmienda 3 con
-verificación automatizada y verificación humana pendiente de republicación
-del portable enmendado (TASK-094) en una máquina Windows con SDK .NET 10.
-Version: 0.5.1
+Status: Human execution complete for AC-1 a AC-16 y AC-E3; el resto de
+los AC-E/AC-NF cuentan con evidencia automatizada (la repetición manual
+es opcional). AC-17 quedó con build verde tras Enmienda 3 (TASK-094
+cerrado en una máquina Windows con SDK .NET 10.0.302 x64); AC-18 y
+AC-19 se documentan tras Enmiendas 4 y 5 con evidencia humana parcial
+(tablet real, hotspot) y automatización completa, pendientes del
+recorrido completo en LAN con router del colegio.
+Version: 0.6.0
 Last updated: 2026-08-05
 
 Este documento guía la primera prueba humana de Open Folder. La evidencia
@@ -73,8 +75,8 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-4 copiar por drag-and-drop | Copia transaccional y ventana | Paso 5 | Aprobado — ver nota sobre aviso del navegador |
 | AC-5 progreso/cancelación | `CopyOperationTests` | Copiar un archivo grande y cancelar | Aprobado — progreso visible, cancelación limpia, sin archivo parcial |
 | AC-6 organización local | Catálogo, mutaciones y Papelera | Paso 6 | Aprobado — ver hallazgo sobre renombrado |
-| AC-7 direcciones visibles | Alias, hostname, IP y reconciliación | Pasos 2 y 4 | Smoke hostname/IP aprobado en PC; celular Android/Chrome: IP OK, hostname NXDOMAIN (esperado, ver nota); tablet pendiente |
-| AC-8 alias persistente | Settings y ViewModel | Pasos 7 y 10 | Aprobado — el alias se guarda y se conserva; resolución remota falla por la misma causa que AC-7 |
+| AC-7 direcciones visibles | Alias, mDNS por nombre del equipo, nombre del equipo (DNS del router), IP y reconciliación | Pasos 2 y 4 | Smoke en PC: IP y alias propio aprob. Tabla real (hotspot) aprobó el alias `aula.local` (Enmienda 5, 11 ms). Recorrido en router del colegio pendiente. |
+| AC-8 alias persistente | Settings, `MdnsResponder`, `BootstrapCoordinator` | Pasos 7 y 10 | Aprobado — alias se guarda, valida y conserva; tras Enmienda 5 vuelve a publicarse vía responder propio y el editor es accesible. |
 | AC-9 puerto alternativo | Selección de puerto | Ocupar 8080 antes de abrir y revisar la URI | Aprobado — ver nota sobre cómo simular el conflicto correctamente |
 | AC-10 control manual | Estado y reconciliación | Paso 8 | Aprobado |
 | AC-11 cierre controlado | Lifecycle y EngineGroup | Paso 10 | Aprobado — conserva archivos y alias; tiempo de cierre no cronometrado |
@@ -97,6 +99,9 @@ actives port forwarding y comparte únicamente material no sensible.
 | AC-NF1 inicio | 100 ciclos, umbral aprobado | Observar tiempo de apertura | Aprobado automático (ver evidencia); observación manual opcional no realizada |
 | AC-NF2 interfaz | 1.000 elementos/100 interacciones | Navegar carpeta grande | Aprobado automático (ver evidencia); observación manual opcional no realizada |
 | AC-NF3 concurrencia | 30 descargas de 10 MB | Repetir con tablets disponibles | Aprobado automático (ver evidencia); repetición con tablets opcional no realizada |
+| AC-17 QR de la IP principal | Render XAML y `MainViewModel` | Escanear el QR de la IP y abrir la URL | Automatizado aprobado (tests de fallback); build verde y portable republicado. Verificación humana pendiente. |
+| AC-18 responder mDNS propio | `MdnsResponder`, `BootstrapCoordinator`, `NetworkReconciler` | Pedir `aula.local` desde una tablet | Parcial: en hotspot, una tablet real resolvió y abrió `http://aula.local:8080/` en 11 ms (`decision-log.md`, 2026-08-05). Recorrido completo en LAN de colegio pendiente. |
+| AC-19 degradación del responder | `MdnsResponder`, snapshot | Ocupar el socket 5353 con otro proceso | Automatizado aprobado (`StartWithoutInterfacesReportsUnavailable`, `StartWithAddressAbsentFromTheMachineReportsUnavailable`); manual opcional. |
 
 ## Evidencia automatizada del 2026-08-04
 
@@ -180,11 +185,16 @@ especificado. Requieren decisión de alcance (y su enmienda correspondiente en
 ## Resultado de la Enmienda 3 (AC-17)
 
 Tras la sesión 2026-08-05, la visualización local del código QR de la IP
-principal queda formalizada. Pendientes de validación humana cuando se
-republique el portable enmendado en una máquina Windows con SDK .NET 10:
+principal queda formalizada y compilada:
 
-- **Pasos previstos sobre Profesor 1 (Windows) + Celular 1 (Android) en LAN
-  compatible**:
+- **Build verde con SDK .NET 10.0.302 x64** (`dotnet --version` = 10.0.302):
+  `dotnet build OpenFolder.sln -c Release` sin warnings, `dotnet test`
+  en verde (173 unit + 33 integration + 2 omitidos), portable win-x64
+  regenerado en `artifacts/human-test/open-folder/` y zip reempaquetado
+  en `artifacts/human-test/OpenFolder-win-x64.zip`.
+- **Pasos humanos previstos sobre Profesor 1 (Windows) + Celular 1 (Android)
+  en LAN compatible**, pendientes de una próxima sesión con la tablet del
+  profesor:
   1. Iniciar Open Folder en estado `Compartiendo` con la IP principal
      habitual (p. ej. `http://10.28.102.44:8080/`).
   2. Confirmar que aparece un cuadrado de ~96 px junto al bloque de
@@ -195,10 +205,10 @@ republique el portable enmendado en una máquina Windows con SDK .NET 10:
      codificar la misma IP.
   5. Apagar la red (desactivar Wi-Fi brevemente o detener HFS): la imagen
      del QR desaparece junto con el bloque.
-  6. Forzar un fallo determinista del generador (si se requiere en una prueba
-     manual): no es sencillo desde la UI; se mantiene la verificación
-     automática (`EncodingFailureMarksQrCodeUnavailable`) como evidencia.
-- **Evidencia automatizada ya disponible**:
+  6. Forzar un fallo determinista del generador desde la UI no es viable;
+     se mantiene la verificación automática
+     (`SharingSnapshotWithUnencodableAddressMarksQrCodeUnavailable`).
+- **Evidencia automatizada disponible**:
   - `MainViewModelTests`:
     `SharingSnapshotWithEncodableAddressLeavesQrCodeUnavailableFalse`,
     `SharingSnapshotWithUnencodableAddressMarksQrCodeUnavailable`,
@@ -206,10 +216,72 @@ republique el portable enmendado en una máquina Windows con SDK .NET 10:
   - `QrModuleMatrixTests` + `QrCodeImageFactoryTests`: cobertura de la
     fábrica e invariantes del módulo (matrix size, frozen image, ratio
     entre direcciones más y menos largas).
-- **Pendiente Gate 5**: republicación del portable (`TASK-094`) y escaneo
-  humano del QR (paso 3 de esta sección). Bloqueado por ausencia del SDK
-  .NET 10 en la máquina actual; se completará al republicar en una máquina
-  Windows con SDK 10 instalado.
+  - `UiTextTests`: `QrLabelExposesCodigoQr`, `QrUnavailableExposesMarker`
+    (añadidos al cerrar TASK-090 en esta sesión).
+
+## Resultado de las Enmiendas 4 y 5 (AC-18, AC-19, AC-7, AC-8, AC-X4)
+
+Las Enmiendas 4 y 5 cierran el problema medido el 2026-08-05: el
+responder nativo de Windows (Dnscache) responde las *legacy unicast
+queries* únicamente por multicast, por lo que en redes con *client
+isolation* (hotspot, routers escolares) la respuesta nunca llegaba a
+las tablets Android. La causa raíz y la verificación positiva en
+tablet real están documentadas en `decision-log.md` (Enmienda 5,
+2026-08-05).
+
+- **Enmienda 4 (publicación DNS-SD/mDNS con el nombre real del equipo)**:
+  `WindowsMdnsPublisher` publica `Open Folder-<computername>._http._tcp.local`
+  con `hostName = <computername>.local`. Cobertura automatizada en
+  `WindowsMdnsPublisherTests` (los nombres pasan a la API nativa
+  correctamente y un alias incorrecto se rechaza antes). El contrato
+  `network-addressing.md` se reabrió a v1.3.0 y luego, en Enmienda 5,
+  a v1.4.0.
+- **Enmienda 5 (responder mDNS propio + regreso del alias)**:
+  `MdnsResponder` (BCL, sin dependencias nuevas) escucha en interfaces
+  aprobadas, contesta por unicast las *legacy unicast queries* (puerto
+  de origen distinto de 5353) y por multicast las consultas normales.
+  Cobertura automatizada en `MdnsMessageTests` y `MdnsResponderTests`
+  (parseo de consultas, formato de respuesta, *cache-flush* selectivo,
+  reinicio con alias nuevo, degradación a `Unavailable` cuando no hay
+  interfaces aprobadas).
+- **AC-7**: la barra superior ahora muestra `<alias>.local:<port>/` (solo
+  si el responder está `Active`), `<computername>.local:<port>/`
+  (publicado por DNS-SD), `<computername>:<port>/` (DNS del router),
+  la IP principal y las alternativas; cada bloque tiene su acción de
+  copiar. `IsHostAvailable` refleja la presencia de cualquiera de las
+  direcciones por nombre; cuando ninguna está disponible la UI muestra
+  el mensaje "El nombre local no está disponible en esta red; usa la
+  dirección IP." sin inventar direcciones.
+- **AC-8**: el editor del alias vuelve a ser accesible; un cambio válido
+  reinicia el responder y se persiste; un cambio inválido conserva el
+  valor anterior y muestra el mensaje de error en español
+  (consistente con AC-E2).
+- **AC-18** (responder mDNS propio): evidencia humana parcial —
+  `http://aula.local:8080/` se resolvió y abrió en 11 ms en una tablet
+  real sobre el mismo hotspot donde `camilo.local` fallaba. Recorrido
+  completo en LAN con router del colegio pendiente.
+- **AC-19** (degradación): evidencia automatizada completa. Si el
+  socket 5353 no se activa (p. ej. otro proceso lo acapara) o no queda
+  ninguna interfaz aprobada, `MdnsResponder` reporta `Unavailable`, la
+  dirección basada en alias queda `null` y la UI no la presenta como
+  disponible; el servicio sigue compartiendo por IP.
+- **AC-X4** pasa de `[WONT]` (Enmienda 4) a `[SUPERSEDED]` (Enmienda 5):
+  el editor y la dirección por alias regresan al alcance, exactamente
+  porque el responder propio los hace resolubles.
+- **Pasos humanos previstos sobre Profesor 1 + Celular 1 + Tablet 1 en
+  LAN con router real** (Enmiendas 4 y 5), pendientes de una próxima
+  sesión:
+  1. Iniciar Open Folder en estado `Compartiendo` con la IP principal
+     del profesor.
+  2. Desde la tablet, abrir `<alias>.local:<port>/` y comprobar que
+     carga la misma página que la IP principal.
+  3. Desde la tablet, abrir `<computername>.local:<port>/` y repetir.
+  4. Cambiar el alias por otro válido y comprobar que la nueva dirección
+     se publica y la anterior deja de responder.
+  5. Apagar el router / cambiar de red y comprobar que la UI pasa a
+     "Sin red local compatible" sin direcciones anunciadas.
+  6. Reanudar la red y comprobar que vuelve a "Compartiendo" tras la
+     reconciliación.
 
 ## Cómo registrar hallazgos
 
