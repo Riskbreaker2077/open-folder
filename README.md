@@ -115,12 +115,17 @@ dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release 
 Ejecutable único:
 
 ```powershell
-dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true --output artifacts/setup
+dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true --output artifacts/setup
 ```
 
 `IncludeAllContentForSelfExtract` es obligatorio: sin él, el motor HFS queda
 como carpeta `engines` junto al ejecutable en lugar de empaquetarse dentro, y
 el `.exe` descargado por separado falla al arrancar.
+
+`EnableCompressionInSingleFile` deja el ejecutable en 102 MB en vez de 229 MB.
+El costo son unos 4,5 segundos adicionales la primera vez que se abre, mientras
+el contenido se descomprime en la caché de `%TEMP%`; los arranques siguientes
+tardan lo mismo que sin comprimir.
 
 ## Arquitectura
 

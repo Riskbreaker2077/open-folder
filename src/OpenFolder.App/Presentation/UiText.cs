@@ -39,7 +39,11 @@ public static class UiText
             "Engine.FolderUnavailable" =>
                 "La carpeta compartida no está disponible.",
             "Engine.OwnershipUnverified" =>
-                "No se pudo comprobar de forma segura un servicio anterior.",
+                "Ya hay un servicio de Open Folder en marcha que esta copia no " +
+                "puede administrar. Suele pasar si abriste otra copia del " +
+                "programa (por ejemplo la portable desde una USB) o si el " +
+                "programa se cerró de golpe. Ciérralas todas o reinicia el " +
+                "computador y vuelve a intentarlo.",
             "Network.NoPrivateInterface" =>
                 "Conecta el computador a una red local compatible.",
             "Files.NameConflict" =>
