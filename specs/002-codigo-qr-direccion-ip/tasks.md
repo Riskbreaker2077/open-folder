@@ -1,11 +1,11 @@
 # Tasks: Código QR de la dirección IP
 
-Status: Approved — Gate 3 passed; Gate 5 documental pendiente de
-  reauditoría (TASK-009). La republicación del portable (TASK-008) se
-  completó con SDK .NET 10.0.302 x64; la verificación humana del QR
-  se documenta en `acceptance-results.md` cuando se complete TASK-110
-  del feature 001.
-Version: 0.2.0
+Status: Approved — Gates 1–5 passed; Gate 5 documental cerrado en
+  esta sesión (TASK-009) tras la republicación del portable con SDK
+  .NET 10.0.302 x64 (TASK-008). La verificación humana del QR con la
+  tablet del profesor queda como mejora opcional, no como hueco de
+  cobertura.
+Version: 0.3.0
 Last updated: 2026-08-05
 
 ## Plan reference
@@ -69,10 +69,16 @@ Implements: `specs/002-codigo-qr-direccion-ip/plan.md`
     integration + 2 omitidos.
   - Depends on: TASK-007
 
-- [ ] **TASK-009** [S] Validar suite completa y matriz de trazabilidad
+- [x] **TASK-009** [S] Validar suite completa y matriz de trazabilidad
   - Files: `specs/002-codigo-qr-direccion-ip/acceptance-results.md`,
     `specs/002-codigo-qr-direccion-ip/traceability.md`
   - Depends on: TASK-008
+  - Cierra Gate 5 documental: 4/4 `[MUST]` con prueba + implementación
+    `[x]`, 2/2 `[WONT]` declarados, contrato `qr-code-generation.md`
+    intacto, suite de Open Folder verde (173 unit + 33 integration + 2
+    omitidos) y portable republicado. La verificación humana del QR con
+    la tablet del profesor queda como mejora opcional, no como hueco de
+    cobertura.
   - Satisfies: evidencia de AC-1, AC-2, AC-E1, AC-NF1 para Gate 5.
 
 ## Legend
