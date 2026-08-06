@@ -107,8 +107,6 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -161,7 +159,6 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="4"
-                            Grid.RowSpan="3"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top">
                     <StackPanel.Style>
@@ -175,8 +172,8 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <Image Width="128"
-                           Height="128"
+                    <Image Width="160"
+                           Height="160"
                            Source="{Binding QrCodeImage}"
                            SnapsToDevicePixels="True">
                         <Image.Style>
@@ -227,79 +224,47 @@
                     </TextBlock>
                 </StackPanel>
 
-                <StackPanel Grid.Row="2"
+                <StackPanel Grid.Row="1"
                             Grid.ColumnSpan="3"
                             Margin="0,14,0,0">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding MdnsAddress}"
-                                             Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <TextBlock Text="Nombre del equipo en la red (.local)"
-                               FontWeight="SemiBold"
-                               Foreground="#33405A"/>
-                    <DockPanel Margin="0,7,0,0">
-                        <Button DockPanel.Dock="Right"
-                                Margin="8,0,0,0"
-                                Content="Copiar"
-                                Tag="{Binding MdnsAddress}"
-                                Click="OnCopyAddress"/>
-                        <TextBox x:Name="MdnsAddressBox"
-                                 IsReadOnly="True"
-                                 Text="{Binding MdnsAddress, Mode=OneWay}"
-                                 ToolTip="Nombre real del equipo, anunciado en la red local"/>
-                    </DockPanel>
-                </StackPanel>
-
-                <TextBlock Grid.Row="2"
-                           Grid.ColumnSpan="3"
-                           Margin="0,14,0,0"
-                           TextWrapping="Wrap"
-                           Foreground="#8A6D3B"
-                           Text="{x:Static app:UiText.AliasUnavailable}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsHostAvailable}"
-                                             Value="False">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-
-                <StackPanel Grid.Row="3"
-                            Grid.ColumnSpan="3"
-                            Margin="0,14,0,0"
-                            Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center"
-                               Text="Alias:"
-                               Foreground="#657086"/>
-                    <TextBox x:Name="AliasBox"
-                             Width="190"
-                             Margin="8,0"
-                             Text="{Binding EditableAlias, UpdateSourceTrigger=PropertyChanged}"/>
-                    <Button Content="Guardar alias"
-                            Style="{StaticResource PrimaryButton}"
-                            Click="OnSaveAlias"/>
-                    <ItemsControl Margin="14,0,0,0"
-                                  ItemsSource="{Binding AlternativeAddresses}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Margin="0,4,12,0"
-                                           Foreground="#657086"
-                                           Text="{Binding}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="#8A6D3B"
+                               Text="{x:Static app:UiText.AliasUnavailable}"
+                               Margin="0,0,0,10">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsHostAvailable}"
+                                                 Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="Alias:"
+                                   Foreground="#657086"/>
+                        <TextBox x:Name="AliasBox"
+                                 Width="190"
+                                 Margin="8,0"
+                                 Text="{Binding EditableAlias, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Guardar alias"
+                                Style="{StaticResource PrimaryButton}"
+                                Click="OnSaveAlias"/>
+                        <ItemsControl Margin="14,0,0,0"
+                                      ItemsSource="{Binding AlternativeAddresses}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Margin="0,4,12,0"
+                                               Foreground="#657086"
+                                               Text="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
