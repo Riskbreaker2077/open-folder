@@ -115,8 +115,12 @@ dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release 
 Ejecutable único:
 
 ```powershell
-dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/setup
+dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true --output artifacts/setup
 ```
+
+`IncludeAllContentForSelfExtract` es obligatorio: sin él, el motor HFS queda
+como carpeta `engines` junto al ejecutable en lugar de empaquetarse dentro, y
+el `.exe` descargado por separado falla al arrancar.
 
 ## Arquitectura
 
