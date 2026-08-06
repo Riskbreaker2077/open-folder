@@ -1,0 +1,40 @@
+name: Publicar el sitio del proyecto
+
+# El constructor heredado de Pages clona el repositorio completo, incluidos
+# los 95 MB del motor HFS, para publicar una página estática de 250 KB. Este
+# flujo sube únicamente docs/ y deja registros legibles cuando algo falla.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
