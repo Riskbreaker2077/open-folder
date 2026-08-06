@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using OpenFolder.App.Presentation;
 using OpenFolder.Core.Files;
 using OpenFolder.Core.Runtime;
@@ -53,12 +52,11 @@ public sealed class MainWindowTests
             window.Show();
 
             Assert.IsTrue(window.IsVisible);
-            var computerAddress = Assert.IsInstanceOfType<TextBox>(
-                window.FindName("ComputerNameAddressBox"));
-            Assert.IsTrue(computerAddress.IsReadOnly);
-            Assert.AreEqual(
-                "http://aula-docente:8080/",
-                computerAddress.Text);
+            Assert.IsNull(
+                window.FindName("ComputerNameAddressBox"),
+                "El bloque 'Nombre del equipo (alternativa)' ya no se renderiza; " +
+                "la dirección basada en el nombre del equipo queda en el snapshot " +
+                "pero no se ofrece como alternativa visible al profesor.");
             window.Close();
         }
         finally

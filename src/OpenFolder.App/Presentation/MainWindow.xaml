@@ -175,8 +175,8 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <Image Width="96"
-                           Height="96"
+                    <Image Width="128"
+                           Height="128"
                            Source="{Binding QrCodeImage}"
                            SnapsToDevicePixels="True">
                         <Image.Style>
@@ -225,36 +225,6 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                </StackPanel>
-
-                <StackPanel Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Margin="0,14,0,0">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ComputerNameAddress}"
-                                             Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <TextBlock Text="Nombre del equipo (alternativa)"
-                               FontWeight="SemiBold"
-                               Foreground="#33405A"/>
-                    <DockPanel Margin="0,7,0,0">
-                        <Button DockPanel.Dock="Right"
-                                Margin="8,0,0,0"
-                                Content="Copiar"
-                                Tag="{Binding ComputerNameAddress}"
-                                Click="OnCopyAddress"/>
-                        <TextBox x:Name="ComputerNameAddressBox"
-                                 IsReadOnly="True"
-                                 Text="{Binding ComputerNameAddress, Mode=OneWay}"
-                                 ToolTip="Depende de la resolución de nombres del router"/>
-                    </DockPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2"
