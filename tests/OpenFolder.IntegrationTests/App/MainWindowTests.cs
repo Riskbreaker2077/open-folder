@@ -20,7 +20,7 @@ public sealed class MainWindowTests
             Assert.AreSame(viewModel, window.DataContext);
             Assert.AreEqual("Open Folder", window.Title);
             Assert.IsTrue(window.AllowDrop);
-            Assert.IsGreaterThanOrEqualTo(820, window.MinWidth);
+            Assert.IsGreaterThanOrEqualTo(780, window.MinWidth);
             window.Close();
         }
         finally

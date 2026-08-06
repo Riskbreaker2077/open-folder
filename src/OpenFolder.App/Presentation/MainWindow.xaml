@@ -6,10 +6,12 @@
         xmlns:app="clr-namespace:OpenFolder.App.Presentation"
         mc:Ignorable="d"
         Title="Open Folder"
-        Width="1080"
-        Height="700"
-        MinWidth="820"
+        Icon="pack://application:,,,/OpenFolder;component/Assets/app-icon.ico"
+        Width="900"
+        Height="640"
+        MinWidth="780"
         MinHeight="520"
+        SizeToContent="Manual"
         WindowStartupLocation="CenterScreen"
         Background="#F5F7FA"
         AllowDrop="True"
@@ -38,6 +40,25 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="White"/>
         </Style>
+        <!-- Buttons that act on the file list selection: dimmed until the
+             teacher has picked an item, so the pair reads as "do this to
+             that" instead of failing silently. -->
+        <Style x:Key="SelectionButton" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="IsEnabled" Value="True"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedItem, ElementName=FileList}"
+                             Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DangerSelectionButton" TargetType="Button"
+               BasedOn="{StaticResource SelectionButton}">
+            <Setter Property="Foreground" Value="#B42318"/>
+        </Style>
+        <app:FileGlyphConverter x:Key="FileGlyph"/>
+        <app:FileItemFormatConverter x:Key="FileFormat"/>
     </Window.Resources>
 
     <Grid>
@@ -60,15 +81,11 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="42" Height="42" CornerRadius="10"
-                        Background="#E8F1FF">
-                    <TextBlock Text="&#xE8B7;"
-                               FontFamily="Segoe Fluent Icons"
-                               FontSize="22"
-                               Foreground="#1769E0"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"/>
-                </Border>
+                <Image Width="44"
+                       Height="44"
+                       VerticalAlignment="Center"
+                       Source="pack://application:,,,/OpenFolder;component/Assets/app-icon.png"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
                 <StackPanel Grid.Column="2">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Open Folder"
@@ -89,10 +106,22 @@
                                Text="Comparte materiales con las tablets conectadas a esta red local."
                                Foreground="#657086"/>
                 </StackPanel>
-                <Button Grid.Column="3"
-                        Content="Detener servicio"
-                        IsEnabled="{Binding CanStop}"
-                        Click="OnToggleService"/>
+                <StackPanel Grid.Column="3"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Button Width="36"
+                            Height="36"
+                            Padding="0"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="#1769E0"
+                            Content="?"
+                            ToolTip="Ver las instrucciones de uso"
+                            Click="OnShowGuide"/>
+                    <Button Content="Detener servicio"
+                            IsEnabled="{Binding CanStop}"
+                            Click="OnToggleService"/>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -103,64 +132,11 @@
                 Background="White"
                 BorderBrush="#E0E5ED"
                 BorderThickness="1">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding AliasAddress}"
-                                             Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <TextBlock Text="Dirección para estudiantes"
-                               FontWeight="SemiBold"
-                               Foreground="#33405A"/>
-                    <DockPanel Margin="0,7,0,0">
-                        <Button DockPanel.Dock="Right"
-                                Margin="8,0,0,0"
-                                Content="Copiar"
-                                Tag="{Binding AliasAddress}"
-                                Click="OnCopyAddress"/>
-                        <TextBox IsReadOnly="True"
-                                 Text="{Binding AliasAddress, Mode=OneWay}"
-                                 ToolTip="Dirección sencilla para escribir en el navegador"/>
-                    </DockPanel>
-                </StackPanel>
-
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Dirección IP de respaldo"
-                               FontWeight="SemiBold"
-                               Foreground="#33405A"/>
-                    <DockPanel Margin="0,7,0,0">
-                        <Button DockPanel.Dock="Right"
-                                Margin="8,0,0,0"
-                                Content="Copiar"
-                                Tag="{Binding PrimaryIpAddress}"
-                                Click="OnCopyAddress"/>
-                        <TextBox IsReadOnly="True"
-                                 Text="{Binding PrimaryIpAddress, Mode=OneWay}"/>
-                    </DockPanel>
-                </StackPanel>
-
-                <StackPanel Grid.Column="4"
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right"
+                            Margin="24,0,0,0"
                             HorizontalAlignment="Center"
-                            VerticalAlignment="Top">
+                            VerticalAlignment="Center">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -224,13 +200,42 @@
                     </TextBlock>
                 </StackPanel>
 
-                <StackPanel Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Margin="0,14,0,0">
-                    <TextBlock TextWrapping="Wrap"
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static app:UiText.AliasLabel}"
+                               FontSize="13"
+                               Foreground="#657086"/>
+
+                    <DockPanel Margin="0,6,0,0">
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AliasAddress}"
+                                                 Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <Button DockPanel.Dock="Right"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                Content="Copiar"
+                                Tag="{Binding AliasAddress}"
+                                Click="OnCopyAddress"/>
+                        <TextBlock VerticalAlignment="Center"
+                                   FontFamily="Consolas"
+                                   FontSize="22"
+                                   Foreground="#1769E0"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding AliasAddress, Mode=OneWay}"
+                                   ToolTip="Dirección sencilla para escribir en el navegador"/>
+                    </DockPanel>
+
+                    <TextBlock Margin="0,8,0,0"
+                               TextWrapping="Wrap"
                                Foreground="#8A6D3B"
-                               Text="{x:Static app:UiText.AliasUnavailable}"
-                               Margin="0,0,0,10">
+                               Text="{x:Static app:UiText.AliasUnavailable}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -243,30 +248,115 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <StackPanel Orientation="Horizontal">
+
+                    <StackPanel Margin="0,10,0,0"
+                                Orientation="Horizontal">
                         <TextBlock VerticalAlignment="Center"
-                                   Text="Alias:"
-                                   Foreground="#657086"/>
+                                   Text="Alias"
+                                   FontSize="13"
+                                   Foreground="#8A93A8"/>
                         <TextBox x:Name="AliasBox"
-                                 Width="190"
+                                 Width="150"
                                  Margin="8,0"
+                                 Padding="8,5"
+                                 CharacterCasing="Lower"
+                                 TextChanged="OnAliasTextChanged"
                                  Text="{Binding EditableAlias, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Content="Guardar alias"
+                        <Button Content="Guardar"
+                                Padding="12,5"
                                 Style="{StaticResource PrimaryButton}"
                                 Click="OnSaveAlias"/>
-                        <ItemsControl Margin="14,0,0,0"
-                                      ItemsSource="{Binding AlternativeAddresses}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Margin="0,4,12,0"
-                                               Foreground="#657086"
-                                               Text="{Binding}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
                     </StackPanel>
+
+                    <Border Margin="0,8,0,0"
+                            Padding="10,7"
+                            CornerRadius="6"
+                            Background="#FDECEA"
+                            BorderBrush="#F5C2BC"
+                            BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AliasFeedback}"
+                                                 Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="13"
+                                   TextWrapping="Wrap"
+                                   Foreground="#B42318"
+                                   Text="{Binding AliasFeedback}"/>
+                    </Border>
+
+                    <Border Margin="0,14,0,0"
+                            Padding="0,12,0,0"
+                            BorderBrush="#E7EAF0"
+                            BorderThickness="0,1,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="13"
+                                       Foreground="#657086">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Si no funciona, usa"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AliasAddress}"
+                                                         Value="{x:Null}">
+                                                <Setter Property="Text" Value="Dirección IP"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Consolas"
+                                       FontSize="14"
+                                       Foreground="#33405A"
+                                       Text="{Binding PrimaryIpAddress, Mode=OneWay}"/>
+                            <Button Margin="8,0,0,0"
+                                    Padding="8,3"
+                                    FontSize="12"
+                                    VerticalAlignment="Center"
+                                    Content="Copiar"
+                                    Tag="{Binding PrimaryIpAddress}"
+                                    Click="OnCopyAddress"/>
+                            <TextBlock Margin="14,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="13"
+                                       Foreground="#8A93A8"
+                                       Cursor="Help"
+                                       Text="Otras direcciones">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AlternativeAddresses.Count}"
+                                                         Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                                <TextBlock.ToolTip>
+                                    <ItemsControl ItemsSource="{Binding AlternativeAddresses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Margin="0,2"
+                                                           FontFamily="Consolas"
+                                                           Text="{Binding}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </TextBlock.ToolTip>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Grid>
+            </DockPanel>
         </Border>
 
         <Border Grid.Row="2"
@@ -286,6 +376,15 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right"
                                     Orientation="Horizontal">
+                            <Button Content="Cambiar nombre"
+                                    Style="{StaticResource SelectionButton}"
+                                    Click="OnRenameSelected"/>
+                            <Button Content="Eliminar"
+                                    Style="{StaticResource DangerSelectionButton}"
+                                    Click="OnDeleteSelected"/>
+                            <Border Width="1"
+                                    Margin="4,2,12,2"
+                                    Background="#E7EAF0"/>
                             <Button Content="Nueva carpeta"
                                     Click="OnCreateFolder"/>
                             <Button Content="Agregar archivos"
@@ -313,17 +412,37 @@
                           ItemsSource="{Binding Items}"
                           MouseDoubleClick="OnItemDoubleClick"
                           KeyDown="OnFileListKeyDown">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <EventSetter Event="PreviewMouseRightButtonDown"
+                                         Handler="OnItemRightButtonDown"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Abrir"
+                                      Click="OnOpenSelected"/>
+                            <MenuItem Header="Cambiar nombre"
+                                      InputGestureText="F2"
+                                      Click="OnRenameSelected"/>
+                            <Separator/>
+                            <MenuItem Header="Eliminar"
+                                      InputGestureText="Supr"
+                                      Foreground="#B42318"
+                                      Click="OnDeleteSelected"/>
+                        </ContextMenu>
+                    </ListView.ContextMenu>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="Nombre" Width="430">
+                            <GridViewColumn Header="Nombre" Width="320">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Width="30"
                                                        FontFamily="Segoe Fluent Icons"
                                                        FontSize="17"
-                                                       Foreground="#1769E0"
-                                                       Text="&#xE8B7;"/>
+                                                       Text="{Binding Converter={StaticResource FileGlyph}}"
+                                                       Foreground="{Binding Converter={StaticResource FileGlyph}, ConverterParameter=brush}"/>
                                             <TextBlock VerticalAlignment="Center"
                                                        Text="{Binding Name}"/>
                                         </StackPanel>
@@ -331,14 +450,14 @@
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
                             <GridViewColumn Header="Tipo"
-                                            Width="140"
-                                            DisplayMemberBinding="{Binding Kind}"/>
+                                            Width="100"
+                                            DisplayMemberBinding="{Binding Converter={StaticResource FileFormat}, ConverterParameter=kind}"/>
                             <GridViewColumn Header="Tamaño"
-                                            Width="120"
-                                            DisplayMemberBinding="{Binding Size}"/>
+                                            Width="95"
+                                            DisplayMemberBinding="{Binding Converter={StaticResource FileFormat}, ConverterParameter=size}"/>
                             <GridViewColumn Header="Modificado"
-                                            Width="180"
-                                            DisplayMemberBinding="{Binding ModifiedAt}"/>
+                                            Width="165"
+                                            DisplayMemberBinding="{Binding Converter={StaticResource FileFormat}, ConverterParameter=modified}"/>
                         </GridView>
                     </ListView.View>
                 </ListView>

@@ -94,6 +94,45 @@ public sealed class MainViewModelTests
     }
 
     [TestMethod]
+    public void AliasEditorFoldsUpperCaseInsteadOfRejectingIt()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        viewModel.EditableAlias = "Clase10A";
+
+        Assert.AreEqual("clase10a", viewModel.EditableAlias);
+        Assert.IsTrue(viewModel.CanSaveAlias);
+        Assert.AreEqual("", viewModel.AliasFeedback);
+    }
+
+    [TestMethod]
+    public void AliasEditorNamesTheRejectedCharacter()
+    {
+        MainViewModel viewModel = CreateViewModel(SharingSnapshot());
+
+        viewModel.EditableAlias = "clase#10";
+
+        Assert.IsFalse(viewModel.CanSaveAlias);
+        StringAssert.Contains(viewModel.AliasFeedback, "«#»");
+    }
+
+    [TestMethod]
+    public void AliasEditorReportsSpacesByName()
+    {
+        Assert.IsTrue(
+            MainViewModel
+                .DescribeRejectedCharacters("mi clase")
+                .Contains("espacio", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void AliasEditorTrimsAndFoldsBeforeValidating()
+    {
+        Assert.AreEqual("sala-2", MainViewModel.NormalizeAlias("  SALA-2 "));
+        Assert.AreEqual("", MainViewModel.DescribeRejectedCharacters("sala-2"));
+    }
+
+    [TestMethod]
     public void NoCompatibleNetworkShowsGuidanceWithoutAddresses()
     {
         MainViewModel viewModel = CreateViewModel(

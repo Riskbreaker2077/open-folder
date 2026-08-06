@@ -24,6 +24,7 @@ public sealed class MainViewModel : ObservableObject
     private double copyProgress;
     private bool unexpectedRestartUsed;
     private string editableAlias;
+    private string aliasFeedback = "";
     private ImageSource? qrCodeImage;
 
     public MainViewModel(
@@ -126,10 +127,37 @@ public sealed class MainViewModel : ObservableObject
         private set => SetProperty(ref copyProgress, value);
     }
 
+    /// <summary>
+    /// The alias the teacher is editing. Upper case is folded to lower case
+    /// instead of being rejected: mDNS host labels are case-insensitive, so
+    /// "Clase" and "clase" name the same address and refusing one is noise.
+    /// </summary>
     public string EditableAlias
     {
         get => editableAlias;
-        set => SetProperty(ref editableAlias, value);
+        set
+        {
+            if (SetProperty(ref editableAlias, NormalizeAlias(value)))
+            {
+                AliasFeedback = DescribeRejectedCharacters(editableAlias);
+                Notify(nameof(CanSaveAlias));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Inline explanation shown next to the alias box. Empty while the value
+    /// is acceptable.
+    /// </summary>
+    public string AliasFeedback
+    {
+        get => aliasFeedback;
+        private set => SetProperty(ref aliasFeedback, value);
+    }
+
+    public static string NormalizeAlias(string? alias)
+    {
+        return alias is null ? "" : alias.Trim().ToLowerInvariant();
     }
 
     public async Task RefreshAsync(
@@ -277,15 +305,17 @@ public sealed class MainViewModel : ObservableObject
     {
         if (!SettingsValidation.IsValidAlias(EditableAlias))
         {
-            ErrorMessage =
-                "Usa de 1 a 63 letras minúsculas, números o guiones; " +
-                "sin guion al inicio ni al final.";
+            AliasFeedback = DescribeRejectedCharacters(EditableAlias) is
+                { Length: > 0 } rejected
+                    ? rejected
+                    : "Usa de 1 a 63 letras, números o guiones; sin guion al " +
+                        "inicio ni al final.";
             return false;
         }
 
         if (updateAlias is null)
         {
-            ErrorMessage = "No se pudo actualizar el alias en este momento.";
+            AliasFeedback = "No se pudo actualizar el alias en este momento.";
             return false;
         }
 
@@ -294,12 +324,55 @@ public sealed class MainViewModel : ObservableObject
             cancellationToken);
         if (updated is null)
         {
-            ErrorMessage = "No se pudo publicar el nuevo alias.";
+            AliasFeedback = "No se pudo publicar el nuevo alias.";
             return false;
         }
 
+        AliasFeedback = "";
         ApplySnapshot(updated);
         return true;
+    }
+
+    /// <summary>
+    /// Names the characters the teacher typed that a host label cannot carry,
+    /// so the warning points at the offending key instead of restating the
+    /// whole rule.
+    /// </summary>
+    public static string DescribeRejectedCharacters(string? alias)
+    {
+        if (string.IsNullOrEmpty(alias))
+        {
+            return "";
+        }
+
+        if (alias.Length > 63)
+        {
+            return "El alias no puede pasar de 63 caracteres.";
+        }
+
+        char[] rejected = alias
+            .Where(character => !IsAllowedAliasCharacter(character))
+            .Distinct()
+            .Take(4)
+            .ToArray();
+        if (rejected.Length == 0)
+        {
+            return "";
+        }
+
+        string listed = string.Join(
+            " ",
+            rejected.Select(character =>
+                character == ' ' ? "espacio" : $"«{character}»"));
+        return $"No se admite {listed}. Usa solo letras sin tilde, números " +
+            "y guiones.";
+    }
+
+    private static bool IsAllowedAliasCharacter(char character)
+    {
+        return char.IsAsciiLetterLower(character) ||
+            char.IsAsciiDigit(character) ||
+            character == '-';
     }
 
     public void ApplySnapshot(RuntimeSnapshot next)

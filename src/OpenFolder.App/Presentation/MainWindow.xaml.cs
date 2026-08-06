@@ -54,6 +54,16 @@ public partial class MainWindow : Window
         ServiceToggleRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    private void OnShowGuide(object sender, RoutedEventArgs eventArgs)
+    {
+        var guide = new GuideWindow(notice: null, remainingAutomaticShows: -1)
+        {
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        _ = guide.ShowDialog();
+    }
+
     private void OnCopyAddress(object sender, RoutedEventArgs eventArgs)
     {
         if (sender is Button { Tag: Uri address })
@@ -65,6 +75,29 @@ public partial class MainWindow : Window
     private async void OnSaveAlias(object sender, RoutedEventArgs eventArgs)
     {
         _ = await ViewModel.SaveAliasAsync();
+    }
+
+    /// <summary>
+    /// Folds the alias to lower case as it is typed. The rewrite happens on
+    /// the box itself, not only through the binding, because assigning a
+    /// different value to the source would send the caret back to the start.
+    /// </summary>
+    private void OnAliasTextChanged(object sender, TextChangedEventArgs eventArgs)
+    {
+        if (sender is not TextBox box)
+        {
+            return;
+        }
+
+        string folded = box.Text.ToLowerInvariant();
+        if (folded == box.Text)
+        {
+            return;
+        }
+
+        int caret = box.CaretIndex;
+        box.Text = folded;
+        box.CaretIndex = caret;
     }
 
     private async void OnNavigateUp(object sender, RoutedEventArgs eventArgs)
@@ -122,38 +155,84 @@ public partial class MainWindow : Window
 
     private async void OnFileListKeyDown(object sender, KeyEventArgs eventArgs)
     {
+        if (eventArgs.Key == Key.Delete)
+        {
+            eventArgs.Handled = true;
+            await DeleteSelectedAsync();
+        }
+        else if (eventArgs.Key == Key.F2)
+        {
+            eventArgs.Handled = true;
+            await RenameSelectedAsync();
+        }
+    }
+
+    /// <summary>
+    /// Selects the row under the pointer before the context menu opens.
+    /// Without this, right-clicking an unselected row would act on whatever
+    /// was selected before.
+    /// </summary>
+    private void OnItemRightButtonDown(
+        object sender,
+        MouseButtonEventArgs eventArgs)
+    {
+        if (sender is ListViewItem row)
+        {
+            row.IsSelected = true;
+            row.Focus();
+        }
+    }
+
+    private async void OnOpenSelected(object sender, RoutedEventArgs eventArgs)
+    {
+        if (FileList.SelectedItem is FileItem item)
+        {
+            await ViewModel.NavigateAsync(item);
+        }
+    }
+
+    private async void OnRenameSelected(object sender, RoutedEventArgs eventArgs)
+    {
+        await RenameSelectedAsync();
+    }
+
+    private async void OnDeleteSelected(object sender, RoutedEventArgs eventArgs)
+    {
+        await DeleteSelectedAsync();
+    }
+
+    private async Task RenameSelectedAsync()
+    {
         if (FileList.SelectedItem is not FileItem item)
         {
             return;
         }
 
-        if (eventArgs.Key == Key.Delete)
+        string? name = PromptForText("Cambiar nombre", "Nuevo nombre:", item.Name);
+        if (name is not null)
         {
-            MessageBoxResult confirmation = MessageBox.Show(
-                this,
-                $"¿Enviar “{item.Name}” a la Papelera de Windows?",
-                "Eliminar elemento",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning,
-                MessageBoxResult.No);
-            await ViewModel.DeleteAsync(
-                item,
-                confirmation == MessageBoxResult.Yes);
-            eventArgs.Handled = true;
+            await ViewModel.RenameAsync(item, name);
         }
-        else if (eventArgs.Key == Key.F2)
-        {
-            string? name = PromptForText(
-                "Cambiar nombre",
-                "Nuevo nombre:",
-                item.Name);
-            if (name is not null)
-            {
-                await ViewModel.RenameAsync(item, name);
-            }
+    }
 
-            eventArgs.Handled = true;
+    private async Task DeleteSelectedAsync()
+    {
+        if (FileList.SelectedItem is not FileItem item)
+        {
+            return;
         }
+
+        string subject = item.Kind == FileItemKind.Directory
+            ? $"la carpeta “{item.Name}” y todo su contenido"
+            : $"“{item.Name}”";
+        MessageBoxResult confirmation = MessageBox.Show(
+            this,
+            $"¿Enviar {subject} a la Papelera de Windows?",
+            "Eliminar elemento",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+        await ViewModel.DeleteAsync(item, confirmation == MessageBoxResult.Yes);
     }
 
     private void OnClosing(object? sender, CancelEventArgs eventArgs)

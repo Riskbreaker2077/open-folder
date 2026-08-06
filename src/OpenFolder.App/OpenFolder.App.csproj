@@ -5,7 +5,15 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>OpenFolder</AssemblyName>
     <RootNamespace>OpenFolder.App</RootNamespace>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- app-icon.* are generated from Assets\logo.png; logo.png itself stays
+         out of the build so the 1 MB master is not embedded. -->
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\app-icon.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\OpenFolder.Core\OpenFolder.Core.csproj" />

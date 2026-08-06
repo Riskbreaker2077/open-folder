@@ -64,7 +64,7 @@ public static class UiText
 
     // Properties, not methods: the window binds them with x:Static, which
     // only resolves fields and properties.
-    public static string QrLabel => "Código QR";
+    public static string QrLabel => "Escanea con la cámara";
 
     public static string QrUnavailable => "QR no disponible";
 

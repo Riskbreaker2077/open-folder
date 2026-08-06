@@ -1,8 +1,8 @@
 # Ventana inicial y ciclo de vida del servicio
 
-Status: Approved — Gate 1 passed; amendments 1–4 approved
-Version: 1.4.0
-Last updated: 2026-08-05
+Status: Approved — Gate 1 passed; amendments 1–6 approved
+Version: 1.6.0
+Last updated: 2026-08-06
 
 ## Overview
 
@@ -232,8 +232,9 @@ servicio.
 Dado que el servicio está compartiendo con una dirección IP principal
 utilizable,
 cuando el profesor observa la ventana principal,
-entonces aparece un código QR local de esa dirección con la etiqueta "Código
-QR" centrada debajo. Si la dirección no es codificable o la generación falla,
+entonces aparece un código QR local de esa dirección con la etiqueta "Escanea
+con la cámara" centrada debajo. Si la dirección no es codificable o la
+generación falla,
 la imagen se omite y se muestra el marcador "QR no disponible" en su lugar. El
 QR nunca sustituye la dirección en texto ni intenta representar direcciones
 basadas en alias o nombre del equipo. La generación se realiza en local, sin
@@ -432,6 +433,25 @@ histórico y ya no es `[WONT]`.
 - [x] Aprobado por el responsable del proyecto el 2026-08-03.
 
 ## Change history
+
+### 1.6.0 — 2026-08-06
+
+- Enmienda 6 aprobada por el responsable del proyecto.
+- AC-17 cambia la etiqueta bajo el código QR de "Código QR" a "Escanea con la
+  cámara": el texto anterior describía lo que ya se ve en pantalla en lugar de
+  indicar qué hacer con ello. El marcador "QR no disponible" no cambia.
+- AC-E3 se matiza en su implementación, sin cambiar el criterio: las letras
+  mayúsculas dejan de tratarse como alias inválido y se convierten a
+  minúsculas al escribirlas, porque las etiquetas de host mDNS no distinguen
+  mayúsculas y "Clase" y "clase" nombran la misma dirección. Solo los
+  caracteres realmente no admitidos producen aviso, ahora visible junto al
+  campo del alias en lugar de en la barra inferior.
+- El panel de direcciones se reorganiza (jerarquía alias > IP de respaldo, QR
+  centrado verticalmente) y la ventana principal abre en 900×640 en vez de
+  1080×700, con un mínimo de 780×520 en vez de 820×520. Sin cambios de
+  contrato, de red ni de permisos.
+- Corrección de registro: el encabezado declaraba `1.4.0` mientras el historial
+  ya contenía `1.5.0`. Queda alineado en `1.6.0`.
 
 ### 1.5.0 — 2026-08-05
 

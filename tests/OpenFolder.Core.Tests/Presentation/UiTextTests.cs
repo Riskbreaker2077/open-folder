@@ -6,9 +6,9 @@ namespace OpenFolder.Core.Tests.Presentation;
 public sealed class UiTextTests
 {
     [TestMethod]
-    public void QrLabelExposesCodigoQr()
+    public void QrLabelExposesScanInstruction()
     {
-        Assert.AreEqual("Código QR", UiText.QrLabel);
+        Assert.AreEqual("Escanea con la cámara", UiText.QrLabel);
     }
 
     [TestMethod]
