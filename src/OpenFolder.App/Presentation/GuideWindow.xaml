@@ -1,0 +1,188 @@
+<Window x:Class="OpenFolder.App.Presentation.GuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cómo usar Open Folder"
+        Icon="pack://application:,,,/OpenFolder;component/Assets/app-icon.ico"
+        Width="640"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D9DEE8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#1769E0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#1769E0"/>
+        </Style>
+        <Style x:Key="StepNumber" TargetType="Border">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Background" Value="#E8F1FF"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,2,14,0"/>
+        </Style>
+        <Style x:Key="StepIndex" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1769E0"/>
+        </Style>
+        <Style x:Key="StepTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#172033"/>
+        </Style>
+        <Style x:Key="StepBody" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="#657086"/>
+        </Style>
+        <Style x:Key="Step" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel>
+        <Border Padding="24,20"
+                Background="White"
+                BorderBrush="#E5E9F0"
+                BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <Image Width="46"
+                       Height="46"
+                       VerticalAlignment="Center"
+                       Source="pack://application:,,,/OpenFolder;component/Assets/app-icon.png"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Cómo usar Open Folder"
+                               FontSize="19"
+                               FontWeight="SemiBold"
+                               Foreground="#172033"/>
+                    <TextBlock Margin="0,3,0,0"
+                               Text="Cinco pasos para compartir material con las tablets del salón."
+                               Foreground="#657086"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="NoticeBand"
+                Margin="24,18,24,0"
+                Padding="16,13"
+                CornerRadius="10"
+                Background="#FFF7E6"
+                BorderBrush="#F0D9A8"
+                BorderThickness="1"
+                Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE7BA;"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="18"
+                           Margin="0,0,12,0"
+                           VerticalAlignment="Top"
+                           Foreground="#B54708"/>
+                <TextBlock x:Name="NoticeText"
+                           MaxWidth="520"
+                           TextWrapping="Wrap"
+                           Foreground="#8A6D3B"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="24,20,24,4">
+            <StackPanel Style="{StaticResource Step}">
+                <Border Style="{StaticResource StepNumber}">
+                    <TextBlock Text="1" Style="{StaticResource StepIndex}"/>
+                </Border>
+                <StackPanel MaxWidth="530">
+                    <TextBlock Style="{StaticResource StepTitle}"
+                               Text="Conecta todo a la misma red"/>
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="El computador y las tablets deben estar en el mismo Wi-Fi del colegio. No se necesita internet: todo viaja dentro de la red local."/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource Step}">
+                <Border Style="{StaticResource StepNumber}">
+                    <TextBlock Text="2" Style="{StaticResource StepIndex}"/>
+                </Border>
+                <StackPanel MaxWidth="530">
+                    <TextBlock Style="{StaticResource StepTitle}"
+                               Text="Agrega el material"/>
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Arrastra archivos sobre la ventana o usa «Agregar archivos». Con «Nueva carpeta» puedes organizarlos por tema o por curso."/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource Step}">
+                <Border Style="{StaticResource StepNumber}">
+                    <TextBlock Text="3" Style="{StaticResource StepIndex}"/>
+                </Border>
+                <StackPanel MaxWidth="530">
+                    <TextBlock Style="{StaticResource StepTitle}"
+                               Text="Comparte la dirección"/>
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Dicta la dirección que aparece arriba, o muestra el código QR para que la escaneen con la cámara. Si el nombre no funciona en esa red, usa la dirección IP de respaldo."/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource Step}">
+                <Border Style="{StaticResource StepNumber}">
+                    <TextBlock Text="4" Style="{StaticResource StepIndex}"/>
+                </Border>
+                <StackPanel MaxWidth="530">
+                    <TextBlock Style="{StaticResource StepTitle}"
+                               Text="Los estudiantes solo descargan"/>
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Desde la tablet pueden ver y descargar el material, pero no pueden subir, renombrar ni borrar nada. Cambiar el contenido es solo tuyo, desde esta ventana."/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource Step}">
+                <Border Style="{StaticResource StepNumber}">
+                    <TextBlock Text="5" Style="{StaticResource StepIndex}"/>
+                </Border>
+                <StackPanel MaxWidth="530">
+                    <TextBlock Style="{StaticResource StepTitle}"
+                               Text="Al terminar la clase"/>
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Pulsa «Detener servicio» o cierra la ventana. La carpeta deja de estar disponible de inmediato y el material queda guardado en tu computador."/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Padding="24,14"
+                Background="White"
+                BorderBrush="#E5E9F0"
+                BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                    <Button x:Name="CancelButton"
+                            Content="Cancelar"
+                            Visibility="Collapsed"
+                            IsCancel="True"/>
+                    <Button x:Name="AcceptButton"
+                            Content="Entendido"
+                            IsDefault="True"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="OnAccept"/>
+                </StackPanel>
+                <TextBlock x:Name="ReminderText"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           FontSize="12"
+                           Foreground="#8A93A8"/>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</Window>

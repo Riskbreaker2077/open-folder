@@ -86,30 +86,21 @@ public partial class App : Application, IAsyncDisposable
         }
 
         AppSettings settings = result.Settings;
-        if (result.RequiresHttpNotice ||
-            result.RequiresPublicNetworkNotice)
+        bool requiresNotice =
+            result.RequiresHttpNotice || result.RequiresPublicNetworkNotice;
+        bool guideIsDue =
+            settings.GuideViewCount < GuideWindow.AutomaticShowLimit;
+        if (requiresNotice || guideIsDue)
         {
-            string notice =
-                "Open Folder comparte archivos por HTTP únicamente dentro de la " +
-                "red local. La conexión no está cifrada: comparte solo material " +
-                "de clase que no sea sensible.";
-            if (result.RequiresPublicNetworkNotice)
-            {
-                notice +=
-                    "\n\nWindows marca esta conexión como Pública. Open Folder " +
-                    "puede usarla, pero otros dispositivos conectados a la misma " +
-                    "LAN podrán intentar descargar el material compartido.";
-            }
-
-            MessageBoxResult accepted = MessageBox.Show(
+            string? notice = requiresNotice ? BuildNotice(result) : null;
+            int shown = Math.Min(
+                settings.GuideViewCount + 1,
+                GuideWindow.AutomaticShowLimit);
+            var guide = new GuideWindow(
                 notice,
-                "Antes de compartir",
-                MessageBoxButton.OKCancel,
-                result.RequiresPublicNetworkNotice
-                    ? MessageBoxImage.Warning
-                    : MessageBoxImage.Information,
-                MessageBoxResult.Cancel);
-            if (accepted != MessageBoxResult.OK)
+                GuideWindow.AutomaticShowLimit - shown);
+            bool acknowledged = guide.ShowDialog() == true;
+            if (requiresNotice && !acknowledged)
             {
                 await lifetime.DisposeAsync();
                 lifetime = null;
@@ -118,21 +109,28 @@ public partial class App : Application, IAsyncDisposable
                 return;
             }
 
-            if (result.RequiresHttpNotice)
+            AppSettings updated = settings with
             {
-                settings = settings with { HttpNoticeAccepted = true };
-                SettingsSaveResult saved =
-                    await settingsStore.SaveAsync(settings);
-                if (!saved.IsSaved)
-                {
-                    var fatal = new FatalErrorDialog(saved.ErrorCode!);
-                    _ = fatal.ShowDialog();
-                    await lifetime.DisposeAsync();
-                    lifetime = null;
-                    singleInstance = null;
-                    Shutdown(1);
-                    return;
-                }
+                HttpNoticeAccepted =
+                    settings.HttpNoticeAccepted || result.RequiresHttpNotice,
+                GuideViewCount = shown,
+            };
+            SettingsSaveResult saved = await settingsStore.SaveAsync(updated);
+            if (saved.IsSaved)
+            {
+                settings = updated;
+            }
+            else if (result.RequiresHttpNotice)
+            {
+                // Losing the acknowledgement would re-ask forever; losing only
+                // the guide counter is harmless, so it is not fatal.
+                var fatal = new FatalErrorDialog(saved.ErrorCode!);
+                _ = fatal.ShowDialog();
+                await lifetime.DisposeAsync();
+                lifetime = null;
+                singleInstance = null;
+                Shutdown(1);
+                return;
             }
         }
 
@@ -194,6 +192,23 @@ public partial class App : Application, IAsyncDisposable
         };
         MainWindow = mainWindow;
         mainWindow.Show();
+    }
+
+    private static string BuildNotice(BootstrapResult result)
+    {
+        string notice =
+            "Open Folder comparte archivos por HTTP únicamente dentro de la " +
+            "red local. La conexión no está cifrada: comparte solo material " +
+            "de clase que no sea sensible.";
+        if (result.RequiresPublicNetworkNotice)
+        {
+            notice +=
+                "\n\nWindows marca esta conexión como Pública. Open Folder " +
+                "puede usarla, pero otros dispositivos conectados a la misma " +
+                "LAN podrán intentar descargar el material compartido.";
+        }
+
+        return notice;
     }
 
     private async void OnNetworkChanged(object? sender, EventArgs eventArgs)

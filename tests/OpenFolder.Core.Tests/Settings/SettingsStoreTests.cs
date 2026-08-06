@@ -68,6 +68,27 @@ public sealed class SettingsStoreTests
         Assert.AreEqual(9090, result.Settings.PreferredPort);
         Assert.AreEqual(sharedFolder, result.Settings.SharedFolder);
         Assert.IsTrue(result.Settings.HttpNoticeAccepted);
+        Assert.AreEqual(0, result.Settings.GuideViewCount);
+    }
+
+    [TestMethod]
+    public async Task GuideViewCountSurvivesASaveAndLoadRoundTrip()
+    {
+        string sharedFolder = Path.Combine(testRoot, "Shared");
+        Directory.CreateDirectory(sharedFolder);
+        var store = new SettingsStore(settingsFile, documentsFolder);
+        AppSettings settings = AppSettings.CreateDefault(documentsFolder) with
+        {
+            SharedFolder = sharedFolder,
+            GuideViewCount = 3,
+        };
+
+        SettingsSaveResult saved = await store.SaveAsync(settings);
+        SettingsLoadResult reloaded = await store.LoadAsync();
+
+        Assert.IsTrue(saved.IsSaved);
+        Assert.AreEqual(SettingsLoadStatus.Valid, reloaded.Status);
+        Assert.AreEqual(3, reloaded.Settings.GuideViewCount);
     }
 
     [TestMethod]
@@ -115,12 +136,13 @@ public sealed class SettingsStoreTests
 
         using JsonDocument document = JsonDocument.Parse(await File.ReadAllTextAsync(settingsFile));
         JsonElement root = document.RootElement;
-        Assert.AreEqual(5, root.EnumerateObject().Count());
+        Assert.AreEqual(6, root.EnumerateObject().Count());
         Assert.AreEqual(1, root.GetProperty("schemaVersion").GetInt32());
         Assert.AreEqual("octavo-2", root.GetProperty("alias").GetString());
         Assert.AreEqual(8123, root.GetProperty("preferredPort").GetInt32());
         Assert.AreEqual(sharedFolder, root.GetProperty("sharedFolder").GetString());
         Assert.IsTrue(root.GetProperty("httpNoticeAccepted").GetBoolean());
+        Assert.AreEqual(0, root.GetProperty("guideViewCount").GetInt32());
     }
 
     [TestMethod]
