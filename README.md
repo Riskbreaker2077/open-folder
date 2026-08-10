@@ -38,7 +38,7 @@ carpeta deja de estar disponible.
 | **Solo lectura para el estudiante** | Desde la tablet se puede ver y descargar. No se puede subir, renombrar ni borrar. |
 | **Papelera, no borrado** | Eliminar desde la aplicación envía el elemento a la Papelera de Windows. Nunca hay borrado permanente. |
 | **Guía integrada** | Un instructivo de cinco pasos aparece las primeras veces, y luego queda a un clic en el botón `?`. |
-| **Portable** | Hay una versión que corre desde una carpeta o una USB, sin instalación ni permisos de administrador. |
+| **Dos formatos portables** | Hay un ZIP para ejecutar desde una carpeta o USB y un ejecutable único autocontenido; ninguno requiere instalación ni permisos de administrador. |
 
 ## Cómo se usa
 
@@ -64,11 +64,12 @@ queda guardado en tu computador, en `Documentos\Open Folder\Compartidos`.
 
 <img src="docs/img/guia.png" alt="Guía de uso integrada" width="560">
 
-## Instalación
+## Descarga
 
 Descarga desde la [página de releases](https://github.com/Riskbreaker2077/open-folder/releases/latest):
 
-- **`OpenFolder-Setup.exe`** — ejecutable único. Lo descargas y lo abres.
+- **`OpenFolder-win-x64.exe`** — ejecutable único autocontenido. Lo descargas y
+  lo abres; no instala componentes ni modifica Windows.
 - **`OpenFolder-win-x64.zip`** — versión portable. Descomprime la carpeta y
   ejecuta `OpenFolder.exe` desde donde quieras, incluida una memoria USB.
 
@@ -115,7 +116,7 @@ dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release 
 Ejecutable único:
 
 ```powershell
-dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true --output artifacts/setup
+dotnet publish src/OpenFolder.App/OpenFolder.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true --output artifacts/single-file
 ```
 
 `IncludeAllContentForSelfExtract` es obligatorio: sin él, el motor HFS queda
@@ -155,4 +156,6 @@ LAN-only exige una enmienda registrada con evaluación de impacto.
 
 ## Licencia
 
-Pendiente de definir por el responsable del proyecto.
+Open Folder se distribuye bajo la [GNU General Public License v3.0](LICENSE).
+HFS 3 conserva su licencia, autoría y avisos de terceros dentro de
+`engines/hfs/`.
