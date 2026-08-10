@@ -1,6 +1,7 @@
 # Data model: Código QR de la dirección IP
 
-Status: Draft
+Status: Approved — Gate 2 passed
+Version: 0.1.0
 Last updated: 2026-08-05
 
 ## Applicability

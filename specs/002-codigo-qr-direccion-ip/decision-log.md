@@ -44,3 +44,10 @@
 - Impact: `plan.md` (tabla de tecnología, tabla de riesgos), `research.md`
   (Option B, advantages/risks).
 - Decided by: Camilo Moreno.
+
+## 2026-08-10 — Gate 5
+
+- Camilo Moreno aprobó Gate 5 después de revisar la auditoría documental y la
+  evidencia automatizada de los 4 criterios `[MUST]`.
+- La prueba humana adicional de escaneo permanece registrada como opcional y
+  no bloquea el cierre aprobado.

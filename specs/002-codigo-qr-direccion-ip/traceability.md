@@ -1,9 +1,9 @@
 # Auditoría de trazabilidad — código QR de la dirección IP
 
-Status: Gate 5 — auditoría documental completa tras el cierre de
+Status: Approved — Gate 5 passed; auditoría documental completa tras el cierre de
   TASK-008 (republicación del portable con SDK .NET 10.0.302 x64).
-Version: 0.1.0
-Last updated: 2026-08-05
+Version: 0.2.0
+Last updated: 2026-08-10
 
 ## Alcance y método
 
@@ -100,4 +100,4 @@ lo que el feature 002 ya había especificado y aprobado por separado.
       tasks.md` v1.11.0). La verificación humana del QR con la tablet
       del profesor es opcional y queda descrita en
       `acceptance-results.md`.
-- [ ] Aprobado por el responsable del proyecto.
+- [x] Aprobado por Camilo Moreno el 2026-08-10.
