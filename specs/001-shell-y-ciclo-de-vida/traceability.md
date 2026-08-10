@@ -1,15 +1,15 @@
 # Auditoría de trazabilidad — shell y ciclo de vida
 
-Status: Gate 5 — auditoría documental completa; reauditada tras
+Status: Approved — Gate 5 passed; auditoría documental completa tras
   Enmienda 3 (AC-17) y tras las Enmiendas 4 y 5 (mDNS con nombre real
   del equipo, responder mDNS propio y regreso del alias).
-Version: 1.2.0
-Last updated: 2026-08-05
+Version: 1.3.0
+Last updated: 2026-08-10
 
 ## Alcance y método
 
 Esta auditoría verifica, para cada criterio `[MUST]`/`[SHOULD]` de `spec.md`
-v1.5.0, la cadena completa exigida por la jerarquía de `constitution.md`:
+v1.6.0, la cadena completa exigida por la jerarquía de `constitution.md`:
 
 ```text
 spec.md → plan.md/data-model.md → contracts/ → tasks.md → implementación
@@ -33,7 +33,7 @@ y con los 5 contratos `LOCKED` en `contracts/`.
 
 ## Resultado global
 
-- 33/33 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
+- 32/32 criterios `[MUST]` y 1/1 `[SHOULD]` (AC-NF3) tienen al menos una
   tarea de prueba y una de implementación, ambas `[x]` o reauditadas como
   completas tras las Enmiendas 3, 4 y 5.
 - 0 criterios sin ninguna tarea asociada (sin huérfanos).
@@ -214,4 +214,4 @@ implementarse:
       siguen pendientes y se describen en `acceptance-results.md` (no
       bloquean Gate 5 porque la evidencia automatizada cubre cada
       criterio).
-- [ ] Aprobado por el responsable del proyecto.
+- [x] Aprobado por Camilo Moreno el 2026-08-10.

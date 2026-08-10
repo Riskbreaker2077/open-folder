@@ -158,3 +158,13 @@
   de nombres en la red, no de HTTP.
 - Nota de saneamiento: esta entrada sustituye un bloque duplicado de la
   Enmienda 3 que había quedado pegado por error al final de la Enmienda 4.
+
+## 2026-08-10 — Gate 5
+
+- El responsable aprobó Gate 5 después de revisar la auditoría, la matriz de
+  aceptación y el estado actual del repositorio.
+- TASK-110 queda cerrada. La cuenta correcta de `spec.md` v1.6.0 es 32
+  criterios `[MUST]` y 1 `[SHOULD]`; los conteos 31 y 33 eran errores
+  documentales y no huecos de implementación.
+- Las verificaciones humanas adicionales de QR/mDNS permanecen registradas
+  como evidencia opcional y no bloquean el cierre aprobado.

@@ -1,13 +1,9 @@
 ﻿# Lista de tareas: ventana inicial y ciclo de vida
 
-Status: Gate 3 passed; amendments 1–5 approved; Gate 5 documental completo
-  (TASK-056/057 + TASK-095 reauditado, 31/31 MUST + 1/1 SHOULD con
-  trazabilidad post-Enmienda 3); TASK-094 y TASK-109 cerrados en esta
-  sesión con SDK .NET 10.0.302 x64 (suite verde, portable republicado).
-  TASK-090..093 cerrados en la misma sesión. TASK-110 (reauditoría
-  Enmiendas 4+5) es el siguiente.
-Version: 1.12.0
-Last updated: 2026-08-05
+Status: Approved — Gates 1–5 passed; 32/32 MUST + 1/1 SHOULD trazados;
+  TASK-110 cerrada y Gate 5 aprobado por el responsable del proyecto.
+Version: 1.13.0
+Last updated: 2026-08-10
 
 ## Plan reference
 
@@ -686,7 +682,7 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
     `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Anade la entrada de AC-17 con su prueba, implementación, contrato y
-    resultado; refresca el resumen (31/31 MUST) tras la Enmienda 3.
+    resultado; refresca el resumen (32/32 MUST) tras la Enmienda 3.
   - La verificación humana del QR queda condicionada a TASK-094 y se
     documenta explícitamente como pendiente de republicación.
   - Depends on: TASK-091, TASK-092, TASK-093
@@ -827,12 +823,15 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
     con tablet real, ver Enmienda 5, 2026-08-05).
   - Depends on: TASK-121
 
-- [ ] **TASK-110** [S] Reauditar trazabilidad y matriz de aceptación
+- [x] **TASK-110** [S] Reauditar trazabilidad y matriz de aceptación
   - Files: `specs/001-shell-y-ciclo-de-vida/traceability.md`,
     `specs/001-shell-y-ciclo-de-vida/acceptance-results.md`
   - Registra AC-18 y AC-19, la nueva semantica de AC-7 y AC-8, AC-X4
     como `[SUPERSEDED]`, el drift historico formalizado y el resultado
     de la republicación cuando se complete TASK-109.
+  - Cerrada el 2026-08-10: la matriz contiene los 32 criterios `[MUST]`
+    reales de `spec.md` v1.6.0 y AC-NF3 `[SHOULD]`; Gate 5 fue aprobado
+    por Camilo Moreno.
   - Depends on: TASK-109
 
 ## Enmienda 5 — responder mDNS propio y regreso del alias
@@ -975,6 +974,12 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 
 ## Change history
 
+### 1.13.0 — 2026-08-10
+
+- TASK-110 cerrada tras reauditar la matriz contra `spec.md` v1.6.0.
+- Corregido el conteo documental a 32/32 `[MUST]` + 1/1 `[SHOULD]`.
+- Gate 5 aprobado por Camilo Moreno.
+
 ### 1.10.0 — 2026-08-05
 
 - Cierre de TASK-094 con SDK .NET 10.0.302 x64: `dotnet build` sin
@@ -1084,7 +1089,6 @@ Implements: `specs/001-shell-y-ciclo-de-vida/plan.md` v1.0.0
 - `[S]`: menos de una hora.
 - `[M]`: entre una y tres horas; alcance limitado a una sesión.
 - `[P]`: paralelizable cuando sus dependencias estén completas.
-
 
 
 
