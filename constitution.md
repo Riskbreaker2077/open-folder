@@ -1,8 +1,8 @@
 # Constitución del proyecto open-folder
 
-Status: Approved — Gate 0 passed
-Version: 1.0.0
-Last updated: 2026-08-03
+Status: Approved — Gate 0 passed; amendment 1 approved
+Version: 1.1.0
+Last updated: 2026-08-10
 
 ## 1. Misión y alcance permanente
 
@@ -62,7 +62,7 @@ equivale a estar autorizado para administrar el servidor.
 | Shell de escritorio | C# 14, .NET 10 LTS y WPF | LOCKED — integración directa con Windows, drag-and-drop y publicación autocontenida |
 | Nombre y puerto | `http://<alias>.local:8080`, alias inicial `clase`, con IP local de respaldo | LOCKED — evita privilegios y conflictos del puerto 80; si 8080 está ocupado se elige otro puerto y se muestra explícitamente |
 | Transporte inicial | HTTP dentro de la LAN | LOCKED — limitado a material educativo no sensible, sin credenciales ni mutaciones remotas |
-| Empaquetado | Aplicación portable e instalador | LOCKED — se publicarán ambos formatos a partir del mismo build verificado |
+| Empaquetado | Paquete portable y ejecutable único autocontenido | LOCKED — se publicarán ambos formatos desde el mismo commit y build verificados; ninguno modifica el sistema como un instalador |
 | Pruebas | Unitarias, integración con HFS 3 y pruebas E2E en navegador | LOCKED — cada contrato y criterio MUST necesita evidencia |
 
 No se iniciará la primera especificación mientras una decisión `[PENDING]`
@@ -202,6 +202,9 @@ Convenciones C#:
 
 ## 10. Licencias y procedencia
 
+- Open Folder se distribuye bajo GNU GPL-3.0-only. La distribución conserva
+  el texto completo de la licencia y ofrece el código fuente correspondiente
+  mediante el repositorio público asociado a cada release.
 - HFS 3 se distribuye bajo GPL-3.0. El empaquetado debe conservar avisos,
   licencia y obligaciones aplicables.
 - Los componentes de terceros deben registrarse con versión, licencia, fuente y
@@ -232,7 +235,7 @@ Para aprobar la versión 1.0.0:
   de respaldo.
 - [x] Usar HTTP en la LAN solo para material educativo no sensible, sin
   credenciales ni mutaciones remotas.
-- [x] Publicar aplicación portable e instalador.
+- [x] Publicar paquete portable y ejecutable único autocontenido.
 - [x] Restricciones de seguridad revisadas y aceptadas por el responsable del
   proyecto el 2026-08-03.
 - [x] Integrar HFS 3 como proceso interno separado y administrado por la
@@ -242,6 +245,18 @@ Hasta completar esta lista, el proyecto permanece en Fase 0 y no se genera una
 feature implementable.
 
 ## 13. Historial de cambios
+
+### 1.1.0 — 2026-08-10
+
+- Enmienda 1 aprobada por el responsable del proyecto.
+- Open Folder adopta GNU GPL-3.0-only, la misma licencia base de HFS 3.
+- El formato “instalador” se sustituye por un ejecutable único autocontenido:
+  no instala componentes, no requiere privilegios administrativos y conserva
+  el mismo comportamiento que el paquete portable.
+- Impacto: cambian la nomenclatura de distribución, el README y los artefactos
+  de release. No cambian código funcional, contratos, permisos, exposición de
+  red, almacenamiento, HFS ni criterios de aceptación de las features 001/002.
+- Decisión completa: `specs/decisions/adr-0002-licencia-y-distribucion.md`.
 
 ### 1.0.0 — 2026-08-03
 

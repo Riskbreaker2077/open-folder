@@ -4,6 +4,9 @@ Status: Accepted
 Date: 2026-08-03
 Decision makers: Responsable del proyecto y Codex
 
+La decisión de distribución de este ADR fue sustituida el 2026-08-10 por
+`adr-0002-licencia-y-distribucion.md`. Las demás decisiones siguen vigentes.
+
 ## Context
 
 `open-folder` debe sentirse como una carpeta de Windows, funcionar sin Internet
