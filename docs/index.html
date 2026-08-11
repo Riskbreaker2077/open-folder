@@ -1,356 +1,901 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open Folder — Comparte material de clase con las tablets del salón</title>
-<meta name="description" content="Aplicación gratuita para Windows que comparte archivos con las tablets del salón por la red local. Sin internet, sin cables y sin instalar nada en las tablets.">
-<link rel="icon" href="img/logo.png">
-<meta property="og:title" content="Open Folder">
-<meta property="og:description" content="Comparte material de clase con las tablets del salón. Sin internet, sin cables, sin instalar nada en las tablets.">
-<meta property="og:image" content="img/logo.png">
-<meta property="og:type" content="website">
-<style>
-:root{
-  --azul:#1769E0; --azul-hondo:#12395F; --oro:#D9A526;
-  --tinta:#172033; --texto:#495468; --tenue:#8A93A8;
-  --papel:#FFFFFF; --fondo:#F5F7FA; --linea:#E0E5ED;
-  --radio:14px; --ancho:1080px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --tinta:#F2F5FA; --texto:#B9C2D4; --tenue:#8792A8;
-    --papel:#161B26; --fondo:#0E121A; --linea:#252C3A;
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0; background:var(--fondo); color:var(--texto);
-  font:400 17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-h1,h2,h3{color:var(--tinta); line-height:1.2; margin:0}
-a{color:var(--azul); text-decoration:none}
-a:hover{text-decoration:underline}
-img{max-width:100%; height:auto; display:block}
-.envoltura{max-width:var(--ancho); margin:0 auto; padding:0 24px}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f5bd7">
+  <meta name="description" content="Open Folder permite compartir archivos con una clase por QR, directamente en la red local y sin instalar nada en los dispositivos de los estudiantes.">
+  <meta property="og:title" content="Open Folder — Comparte archivos con tu clase">
+  <meta property="og:description" content="Arrastra el material, proyecta el QR y sigue enseñando. Rápido, local y de código abierto.">
+  <meta property="og:image" content="img/ventana.png">
+  <meta property="og:type" content="website">
+  <title>Open Folder — Tu clase lista para descargar</title>
+  <link rel="icon" href="img/logo.png">
+  <style>
+    :root {
+      --blue-700: #0b45ad;
+      --blue-600: #0f5bd7;
+      --blue-500: #2876e8;
+      --blue-100: #dcecff;
+      --blue-50: #f3f8ff;
+      --ink: #11233f;
+      --muted: #5e6d82;
+      --line: #dbe4ef;
+      --surface: #ffffff;
+      --canvas: #f8fbff;
+      --green: #138a58;
+      --green-soft: #eaf8f1;
+      --yellow: #ffc84a;
+      --shadow-sm: 0 10px 30px rgba(23, 53, 95, .09);
+      --shadow-lg: 0 28px 70px rgba(23, 53, 95, .16);
+      --radius-sm: 12px;
+      --radius: 18px;
+      --radius-lg: 28px;
+      --max: 1160px;
+    }
 
-header.barra{
-  position:sticky; top:0; z-index:10; background:var(--papel);
-  border-bottom:1px solid var(--linea);
-}
-.barra .envoltura{display:flex; align-items:center; gap:12px; height:64px}
-.barra img{width:32px}
-.barra strong{color:var(--tinta); font-weight:600; font-size:17px}
-.barra nav{margin-left:auto; display:flex; gap:24px; font-size:15px}
-.barra nav a{color:var(--texto)}
-@media(max-width:640px){.barra nav{display:none}}
+    * { box-sizing: border-box; }
 
-.portada{padding:72px 0 64px; text-align:center}
-.portada img.marca{width:104px; margin:0 auto 24px}
-.portada h1{font-size:clamp(34px,5vw,52px); letter-spacing:-.02em}
-.portada p.lema{
-  max-width:640px; margin:20px auto 0; font-size:clamp(18px,2vw,21px);
-  color:var(--texto);
-}
-.insignias{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px}
-.insignia{
-  font-size:13px; padding:5px 12px; border-radius:999px;
-  background:var(--fondo); border:1px solid var(--linea); color:var(--tenue);
-}
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+    }
 
-.descargas{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px}
-.boton{
-  display:inline-flex; flex-direction:column; align-items:center;
-  padding:14px 28px; border-radius:var(--radio); font-weight:600; font-size:17px;
-  border:1px solid var(--linea); background:var(--papel); color:var(--tinta);
-  transition:transform .12s ease, box-shadow .12s ease;
-}
-.boton:hover{text-decoration:none; transform:translateY(-2px); box-shadow:0 8px 24px rgba(18,57,95,.12)}
-.boton small{font-weight:400; font-size:13px; color:var(--tenue); margin-top:3px}
-.boton.principal{background:var(--azul); border-color:var(--azul); color:#fff}
-.boton.principal small{color:rgba(255,255,255,.82)}
-.nota{margin-top:16px; font-size:14px; color:var(--tenue)}
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      text-rendering: optimizeLegibility;
+    }
 
-.pantallazo{margin:56px auto 0; max-width:900px}
-.pantallazo img{
-  border-radius:var(--radio); border:1px solid var(--linea);
-  box-shadow:0 24px 60px rgba(18,57,95,.14);
-}
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
 
-section{padding:72px 0}
-section.claro{background:var(--papel); border-block:1px solid var(--linea)}
-.titulo{text-align:center; max-width:660px; margin:0 auto 48px}
-.titulo h2{font-size:clamp(26px,3.4vw,34px); letter-spacing:-.01em}
-.titulo p{margin:14px 0 0; color:var(--texto)}
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      padding: 10px 14px;
+      color: #fff;
+      background: var(--ink);
+      border-radius: 8px;
+      transform: translateY(-160%);
+    }
 
-.rejilla{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px}
-.tarjeta{
-  background:var(--papel); border:1px solid var(--linea);
-  border-radius:var(--radio); padding:24px;
-}
-section.claro .tarjeta{background:var(--fondo)}
-.tarjeta h3{font-size:17px; margin-bottom:8px}
-.tarjeta p{margin:0; font-size:15px}
-.icono{
-  width:40px; height:40px; border-radius:11px; display:grid; place-items:center;
-  margin-bottom:14px; font-size:19px;
-}
+    .skip-link:focus { transform: translateY(0); }
 
-ol.pasos{list-style:none; counter-reset:paso; margin:0; padding:0; max-width:780px; margin-inline:auto}
-ol.pasos li{counter-increment:paso; display:flex; gap:20px; padding:22px 0; border-bottom:1px solid var(--linea)}
-ol.pasos li:last-child{border-bottom:0}
-ol.pasos li::before{
-  content:counter(paso); flex:0 0 auto;
-  width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
-  background:var(--azul); color:#fff; font-weight:600; font-size:16px;
-}
-ol.pasos h3{font-size:18px; margin-bottom:5px}
-ol.pasos p{margin:0; font-size:16px}
+    :focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+    }
 
-.doble{display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:center}
-@media(max-width:820px){.doble{grid-template-columns:1fr}}
-.doble img{border-radius:var(--radio); border:1px solid var(--linea)}
+    .container {
+      width: min(calc(100% - 40px), var(--max));
+      margin-inline: auto;
+    }
 
-ul.limites{list-style:none; margin:0; padding:0; display:grid; gap:14px}
-ul.limites li{display:flex; gap:12px; align-items:flex-start; font-size:16px}
-ul.limites li span{color:#1E7F4E; font-weight:700; flex:0 0 auto}
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(219, 228, 239, .8);
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(18px);
+    }
 
-details{
-  background:var(--papel); border:1px solid var(--linea);
-  border-radius:var(--radio); padding:18px 22px; margin-bottom:12px;
-}
-details summary{cursor:pointer; font-weight:600; color:var(--tinta); font-size:16px}
-details p{margin:12px 0 0; font-size:15px}
+    .nav-wrap {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
 
-footer{padding:48px 0; text-align:center; color:var(--tenue); font-size:14px; border-top:1px solid var(--linea)}
-footer a{color:var(--tenue); text-decoration:underline}
-</style>
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 750;
+      text-decoration: none;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-left: auto;
+    }
+
+    .nav-links a {
+      color: #42536b;
+      font-size: 15px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover { color: var(--blue-600); }
+
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 20px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 750;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+
+    .button-primary {
+      color: #fff;
+      background: var(--blue-600);
+      box-shadow: 0 10px 22px rgba(15, 91, 215, .24);
+    }
+
+    .button-primary:hover {
+      background: var(--blue-700);
+      box-shadow: 0 14px 28px rgba(15, 91, 215, .3);
+    }
+
+    .button-secondary {
+      color: var(--blue-700);
+      background: #fff;
+      border-color: #b9d1f4;
+    }
+
+    .button-secondary:hover { background: var(--blue-50); }
+    .header-button { min-height: 42px; padding: 9px 16px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 92px 0 84px;
+      background:
+        radial-gradient(circle at 9% 30%, rgba(214, 235, 255, .8) 0 10%, transparent 28%),
+        radial-gradient(circle at 91% 12%, rgba(233, 244, 255, .9) 0 14%, transparent 35%),
+        linear-gradient(180deg, #fff 0%, #f8fbff 100%);
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      content: "";
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 14px;
+      height: 14px;
+      top: 110px;
+      left: 6%;
+      background: var(--yellow);
+      box-shadow: 34px 32px 0 -4px #69abff;
+    }
+
+    .hero::after {
+      width: 190px;
+      height: 190px;
+      right: -110px;
+      bottom: 10px;
+      border: 28px solid rgba(40, 118, 232, .08);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, .93fr) minmax(440px, 1.07fr);
+      align-items: center;
+      gap: 70px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: var(--blue-700);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 9px;
+      height: 9px;
+      content: "";
+      background: var(--yellow);
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px rgba(255, 200, 74, .2);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 24px;
+      font-size: clamp(44px, 5vw, 68px);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+    }
+
+    h1 span { color: var(--blue-600); }
+
+    .hero-copy > p:not(.eyebrow) {
+      max-width: 590px;
+      margin-bottom: 30px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .trust-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin: 0;
+      padding: 0;
+      color: #52637a;
+      font-size: 14px;
+      font-weight: 650;
+      list-style: none;
+    }
+
+    .trust-list li::before {
+      margin-right: 7px;
+      color: var(--green);
+      content: "✓";
+      font-weight: 900;
+    }
+
+    .product-visual { position: relative; }
+
+    .product-visual::before {
+      position: absolute;
+      inset: -34px 30px 22px -28px;
+      z-index: -1;
+      content: "";
+      background: #dcecff;
+      border-radius: 48% 52% 43% 57% / 48% 44% 56% 52%;
+      transform: rotate(-3deg);
+    }
+
+    .window-frame {
+      overflow: hidden;
+      padding: 12px;
+      background: rgba(255, 255, 255, .86);
+      border: 1px solid rgba(188, 208, 233, .85);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      transform: rotate(1.2deg);
+    }
+
+    .window-frame img {
+      width: 100%;
+      border: 1px solid #dae2ec;
+      border-radius: 13px;
+    }
+
+    .visual-badge {
+      position: absolute;
+      right: -20px;
+      bottom: -24px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 16px;
+      color: #09613e;
+      background: #fff;
+      border: 1px solid #ccebdd;
+      border-radius: 13px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #20a76b;
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px var(--green-soft);
+    }
+
+    .quick-steps {
+      color: #fff;
+      background: var(--blue-600);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .quick-step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 15px;
+      padding: 28px 34px;
+      border-right: 1px solid rgba(255, 255, 255, .2);
+    }
+
+    .quick-step:last-child { border-right: 0; }
+
+    .quick-number {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .5);
+      border-radius: 50%;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .quick-step strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 17px;
+    }
+
+    .quick-step span {
+      color: rgba(255, 255, 255, .75);
+      font-size: 14px;
+    }
+
+    section { padding: 100px 0; }
+    .section-soft { background: var(--canvas); }
+
+    .section-heading {
+      max-width: 720px;
+      margin: 0 auto 54px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      margin-bottom: 10px;
+      color: var(--blue-600);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      font-size: clamp(34px, 4vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+    }
+
+    .section-heading > p:last-child,
+    .section-copy > p { color: var(--muted); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 28px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: #b7d2f5;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border-radius: 12px;
+      font-size: 22px;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 9px;
+      font-size: 19px;
+      letter-spacing: -.02em;
+    }
+
+    .feature-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      align-items: start;
+      gap: 80px;
+    }
+
+    .section-copy {
+      position: sticky;
+      top: 120px;
+    }
+
+    .section-copy h2 { margin-bottom: 20px; }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: steps;
+    }
+
+    .step-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 20px;
+      padding-bottom: 34px;
+      counter-increment: steps;
+    }
+
+    .step-item:not(:last-child)::after {
+      position: absolute;
+      top: 50px;
+      bottom: 8px;
+      left: 25px;
+      width: 2px;
+      content: "";
+      background: #cfe0f5;
+    }
+
+    .step-item::before {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      color: var(--blue-700);
+      background: #fff;
+      border: 2px solid #b9d5f6;
+      border-radius: 50%;
+      content: counter(steps, decimal-leading-zero);
+      font-weight: 800;
+    }
+
+    .step-item h3 { margin: 3px 0 6px; font-size: 20px; }
+    .step-item p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .guide-panel {
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      align-items: center;
+      gap: 58px;
+      padding: 62px;
+      background: var(--blue-50);
+      border: 1px solid #d2e4fa;
+      border-radius: var(--radius-lg);
+    }
+
+    .guide-panel img {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #cbd9e9;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .guide-list {
+      margin: 25px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-list li {
+      position: relative;
+      margin-bottom: 12px;
+      padding-left: 29px;
+      color: #40516a;
+    }
+
+    .guide-list li::before {
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      content: "✓";
+      font-weight: 900;
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .security-card {
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .security-card.safe { background: var(--green-soft); border-color: #cdebdc; }
+    .security-card.limit { background: #fffaf0; border-color: #f0dfb2; }
+    .security-card h3 { margin-bottom: 18px; font-size: 23px; }
+
+    .plain-list {
+      margin: 0;
+      padding-left: 21px;
+      color: #40516a;
+    }
+
+    .plain-list li + li { margin-top: 9px; }
+
+    .download-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 64px;
+      color: #fff;
+      background: var(--blue-700);
+      border-radius: var(--radius-lg);
+    }
+
+    .download-panel::after {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      right: -105px;
+      bottom: -165px;
+      content: "";
+      border: 40px solid rgba(255, 255, 255, .08);
+      border-radius: 50%;
+    }
+
+    .download-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .download-panel h2 { margin-bottom: 12px; }
+    .download-panel .section-kicker { color: #bcd6ff; }
+    .download-panel p { max-width: 670px; margin-bottom: 0; color: rgba(255, 255, 255, .76); }
+    .download-actions { display: flex; flex-direction: column; gap: 10px; }
+    .download-actions .button-primary { color: var(--blue-700); background: #fff; box-shadow: none; }
+    .download-actions .button-secondary { color: #fff; background: transparent; border-color: rgba(255, 255, 255, .45); }
+    .download-note { margin-top: 18px !important; font-size: 13px; }
+
+    .faq-list { max-width: 820px; margin: 0 auto; }
+
+    details {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    details:first-child { border-top: 1px solid var(--line); }
+
+    summary {
+      position: relative;
+      padding-right: 36px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 750;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      position: absolute;
+      top: 0;
+      right: 4px;
+      color: var(--blue-600);
+      content: "+";
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    details[open] summary::after { content: "−"; }
+
+    details p {
+      max-width: 720px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    footer {
+      padding: 34px 0;
+      color: #68778b;
+      background: #f6f9fc;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .footer-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a { font-weight: 650; text-decoration: none; }
+    .footer-links a:hover { color: var(--blue-600); }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 70px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 70px; }
+      .hero-copy { max-width: 700px; }
+      .product-visual { max-width: 680px; margin: 0 auto; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .flow-grid { grid-template-columns: 1fr; gap: 42px; }
+      .section-copy { position: static; }
+      .guide-panel { grid-template-columns: 1fr; padding: 48px; }
+      .guide-panel img { order: 2; }
+      .download-content { grid-template-columns: 1fr; }
+      .download-actions { flex-direction: row; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 700px) {
+      body { font-size: 16px; }
+      .container { width: min(calc(100% - 28px), var(--max)); }
+      .nav-wrap { min-height: 66px; }
+      .brand span { display: none; }
+      .brand img { width: 36px; height: 36px; }
+      .header-button { padding-inline: 13px; font-size: 14px; }
+      .hero { padding: 56px 0 66px; }
+      h1 { font-size: clamp(40px, 12vw, 54px); }
+      .hero-copy > p:not(.eyebrow) { font-size: 18px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .button { width: 100%; }
+      .trust-list { flex-direction: column; gap: 8px; }
+      .product-visual::before { inset: -20px 14px 12px -12px; }
+      .window-frame { padding: 7px; border-radius: 16px; transform: none; }
+      .visual-badge { right: 8px; bottom: -28px; }
+      .quick-grid { grid-template-columns: 1fr; padding: 10px 0; }
+      .quick-step { padding: 20px 12px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .18); }
+      .quick-step:last-child { border-bottom: 0; }
+      section { padding: 74px 0; }
+      .section-heading { margin-bottom: 38px; text-align: left; }
+      .feature-grid, .security-grid { grid-template-columns: 1fr; }
+      .feature-card { padding: 24px; }
+      .guide-panel { gap: 34px; padding: 28px 22px; }
+      .download-panel { padding: 42px 24px; }
+      .download-actions { flex-direction: column; }
+      .footer-wrap { align-items: flex-start; flex-direction: column; }
+      .footer-links { flex-wrap: wrap; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<header class="barra">
-  <div class="envoltura">
-    <img src="img/logo.png" alt="">
-    <strong>Open Folder</strong>
-    <nav>
-      <a href="#caracteristicas">Características</a>
-      <a href="#uso">Cómo se usa</a>
-      <a href="#seguridad">Seguridad</a>
-      <a href="#preguntas">Preguntas</a>
-      <a href="https://github.com/Riskbreaker2077/open-folder">GitHub</a>
-    </nav>
-  </div>
-</header>
-
-<div class="portada">
-  <div class="envoltura">
-    <img class="marca" src="img/logo.png" alt="Open Folder">
-    <h1>Comparte material de clase<br>con las tablets del salón</h1>
-    <p class="lema">
-      Arrastra los archivos, dicta una dirección corta y listo. Sin internet,
-      sin cables y sin instalar nada en las tablets.
-    </p>
-    <div class="insignias">
-      <span class="insignia">Windows 10 y 11 · 64 bits</span>
-      <span class="insignia">Gratis y de código abierto</span>
-      <span class="insignia">Funciona sin internet</span>
-    </div>
-
-    <div class="descargas">
-      <a class="boton principal" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-Setup.exe">
-        Descargar para Windows
-        <small>Ejecutable único · lo abres y ya</small>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#inicio" aria-label="Open Folder, inicio">
+        <img src="img/logo.png" alt="">
+        <span>Open Folder</span>
       </a>
-      <a class="boton" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-win-x64.zip">
-        Versión portable
-        <small>ZIP · corre desde una USB</small>
-      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#caracteristicas">Características</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#seguridad">Seguridad</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <a class="button button-primary header-button" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-win-x64.exe">Descargar</a>
     </div>
-    <p class="nota">
-      Sin instalar .NET aparte. Ver
-      <a href="https://github.com/Riskbreaker2077/open-folder/releases">todas las versiones</a>.
-    </p>
+  </header>
 
-    <div class="pantallazo">
-      <img src="img/ventana.png" alt="Ventana principal de Open Folder con la dirección para estudiantes, el código QR y la lista de archivos compartidos">
-    </div>
-  </div>
-</div>
-
-<section id="caracteristicas" class="claro">
-  <div class="envoltura">
-    <div class="titulo">
-      <h2>Pensado para el salón, no para un servidor</h2>
-      <p>Cada decisión de la aplicación responde a una clase de 40 minutos con 30 tablets y un Wi-Fi que a veces falla.</p>
-    </div>
-    <div class="rejilla">
-      <div class="tarjeta">
-        <div class="icono" style="background:#E8F1FF;color:#1769E0">A</div>
-        <h3>Dirección fácil de dictar</h3>
-        <p>Los estudiantes escriben <code>clase.local:8080</code>, no una IP llena de números. Y el nombre lo eliges tú: <code>sexto-a</code>, <code>filosofia</code>, lo que sirva.</p>
-      </div>
-      <div class="tarjeta">
-        <div class="icono" style="background:#F0EBFA;color:#7B4DBD">QR</div>
-        <h3>Código QR</h3>
-        <p>Proyéctalo y que lo escaneen con la cámara. Se acabó el "profe, no me carga" por una letra mal escrita.</p>
-      </div>
-      <div class="tarjeta">
-        <div class="icono" style="background:#FFF3E6;color:#B54708">IP</div>
-        <h3>Dirección de respaldo</h3>
-        <p>Algunas redes escolares bloquean los nombres <code>.local</code>. La dirección IP siempre está a un clic, por si acaso.</p>
-      </div>
-      <div class="tarjeta">
-        <div class="icono" style="background:#E7F7ED;color:#1E7F4E">↓</div>
-        <h3>Los estudiantes solo descargan</h3>
-        <p>Desde la tablet se ve y se descarga. No se puede subir, renombrar ni borrar. El contenido lo cambias solo tú.</p>
-      </div>
-      <div class="tarjeta">
-        <div class="icono" style="background:#FDECEA;color:#B42318">♻</div>
-        <h3>Papelera, nunca borrado</h3>
-        <p>Eliminar desde la aplicación envía el archivo a la Papelera de Windows. Si te equivocas, lo recuperas.</p>
-      </div>
-      <div class="tarjeta">
-        <div class="icono" style="background:#FFF7E6;color:#8A6D3B">USB</div>
-        <h3>Portable</h3>
-        <p>La versión en ZIP corre desde una memoria USB. Sin instalación y sin permisos de administrador.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="uso">
-  <div class="envoltura">
-    <div class="titulo">
-      <h2>Cinco pasos, una sola vez</h2>
-      <p>La propia aplicación te guía las primeras veces. Después, el botón <strong>?</strong> vuelve a abrir las instrucciones.</p>
-    </div>
-    <ol class="pasos">
-      <li>
-        <div>
-          <h3>Conecta todo a la misma red</h3>
-          <p>El computador y las tablets, en el mismo Wi-Fi del colegio. No se necesita internet: todo viaja dentro de la red local.</p>
+  <main id="contenido">
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Hecho para el aula</p>
+          <h1>Tu clase lista para <span>descargar en segundos.</span></h1>
+          <p>Arrastra el material, proyecta el código QR y sigue enseñando. Los estudiantes solo necesitan un navegador conectado a la misma red.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-win-x64.exe">Descargar para Windows</a>
+            <a class="button button-secondary" href="#como-funciona">Ver cómo funciona ↓</a>
+          </div>
+          <ul class="trust-list" aria-label="Compatibilidad y licencia">
+            <li>Windows 10 y 11</li>
+            <li>Código abierto</li>
+            <li>Solo red local</li>
+          </ul>
         </div>
-      </li>
-      <li>
-        <div>
-          <h3>Agrega el material</h3>
-          <p>Arrastra archivos sobre la ventana o usa <strong>Agregar archivos</strong>. Con <strong>Nueva carpeta</strong> organizas por tema o por curso.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>Comparte la dirección</h3>
-          <p>Dicta la dirección grande o proyecta el código QR. Si el nombre no funciona en esa red, usa la dirección IP de respaldo.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>Administra sobre la marcha</h3>
-          <p>Clic derecho sobre un archivo para abrirlo, cambiarle el nombre o eliminarlo. También con <code>F2</code> y <code>Supr</code>.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>Al terminar la clase</h3>
-          <p>Pulsa <strong>Detener servicio</strong> o cierra la ventana. La carpeta deja de estar disponible y el material queda en tu computador.</p>
-        </div>
-      </li>
-    </ol>
-  </div>
-</section>
 
-<section class="claro">
-  <div class="envoltura doble">
-    <div>
-      <h2>La guía viene incluida</h2>
-      <p style="margin-top:16px">
-        Las primeras cinco veces que abres la aplicación aparece el instructivo
-        completo, con el aviso de seguridad que debes aceptar antes de empezar a
-        compartir. Después deja de estorbar.
-      </p>
-      <p>
-        Si algún día no recuerdas un paso, el botón <strong>?</strong> de la
-        esquina superior la abre otra vez.
-      </p>
-    </div>
-    <img src="img/guia.png" alt="Guía de uso de cinco pasos que muestra la aplicación al iniciarse">
-  </div>
-</section>
-
-<section id="seguridad">
-  <div class="envoltura">
-    <div class="titulo">
-      <h2>Qué hace y qué no hace</h2>
-      <p>Estos límites no son configurables: están escritos en la constitución del proyecto y verificados con pruebas.</p>
-    </div>
-    <div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-      <div class="tarjeta">
-        <h3 style="margin-bottom:16px">Lo que garantiza</h3>
-        <ul class="limites">
-          <li><span>✓</span><div>Comparte únicamente dentro de la red local.</div></li>
-          <li><span>✓</span><div>Nunca sirve archivos fuera de la carpeta compartida.</div></li>
-          <li><span>✓</span><div>Acceso de solo lectura para los estudiantes.</div></li>
-          <li><span>✓</span><div>Sin telemetría ni conexiones salientes para operar.</div></li>
-        </ul>
+        <div class="product-visual">
+          <div class="window-frame">
+            <img src="img/ventana.png" alt="Ventana de Open Folder mostrando la carpeta compartida, el código QR y el estado del servicio">
+          </div>
+          <div class="visual-badge"><span class="status-dot" aria-hidden="true"></span> Compartiendo en la red local</div>
+        </div>
       </div>
-      <div class="tarjeta">
-        <h3 style="margin-bottom:16px">Lo que no hace</h3>
-        <ul class="limites">
-          <li><span style="color:#B42318">✕</span><div>No abre puertos hacia internet ni configura el router.</div></li>
-          <li><span style="color:#B42318">✕</span><div>No cifra la conexión: es HTTP dentro de la LAN. No compartas datos sensibles.</div></li>
-          <li><span style="color:#B42318">✕</span><div>No permite que los estudiantes suban ni borren archivos.</div></li>
-          <li><span style="color:#B42318">✕</span><div>No registra rutas completas ni contenido de archivos.</div></li>
-        </ul>
+    </section>
+
+    <div class="quick-steps" aria-label="Open Folder en tres pasos">
+      <div class="container quick-grid">
+        <div class="quick-step"><span class="quick-number">1</span><div><strong>Agrega archivos</strong><span>Arrástralos a la ventana.</span></div></div>
+        <div class="quick-step"><span class="quick-number">2</span><div><strong>Comparte el QR</strong><span>Proyéctalo o usa la dirección IP.</span></div></div>
+        <div class="quick-step"><span class="quick-number">3</span><div><strong>Cierra al terminar</strong><span>El acceso desaparece con la aplicación.</span></div></div>
       </div>
     </div>
-  </div>
-</section>
 
-<section id="preguntas" class="claro">
-  <div class="envoltura" style="max-width:800px">
-    <div class="titulo">
-      <h2>Preguntas frecuentes</h2>
+    <section class="section-soft" id="caracteristicas">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Menos logística, más clase</p>
+          <h2>Compartir material no debería interrumpir la lección</h2>
+          <p>Open Folder reúne lo necesario para distribuir archivos en el aula sin cuentas, nubes ni instalaciones en los dispositivos de los estudiantes.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">⌁</div><h3>Un alias fácil de recordar</h3><p>Abre la carpeta con una dirección como <strong>openfolder.local</strong>. Si la red no admite el alias, siempre aparece la IP como alternativa.</p></article>
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">▦</div><h3>Acceso por código QR</h3><p>El QR codifica la dirección IP principal para que el acceso sea robusto en tablets, portátiles y teléfonos de la misma red.</p></article>
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">↓</div><h3>Estudiantes en modo lectura</h3><p>Pueden navegar y descargar, pero no subir, renombrar ni borrar el material compartido.</p></article>
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">⌂</div><h3>Todo permanece local</h3><p>Los archivos viajan dentro de la red del aula. La aplicación no necesita nube, cuentas ni telemetría para funcionar.</p></article>
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">↶</div><h3>Papelera con control docente</h3><p>Cuando el docente elimina un archivo desde la aplicación, todavía puede restaurarlo antes de vaciar la papelera.</p></article>
+          <article class="feature-card"><div class="icon-box" aria-hidden="true">◇</div><h3>Portable y sin .NET previo</h3><p>Elige el ejecutable único o el paquete ZIP. Ambos son autocontenidos y no requieren un instalador tradicional.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona">
+      <div class="container flow-grid">
+        <div class="section-copy">
+          <p class="section-kicker">Flujo de trabajo</p>
+          <h2>De tu carpeta a toda la clase</h2>
+          <p>Una secuencia breve y visible, pensada para que el docente mantenga el control durante toda la sesión.</p>
+        </div>
+        <ol class="step-list">
+          <li class="step-item"><div><h3>Abre Open Folder</h3><p>Ejecuta la aplicación en un equipo Windows conectado a la red local del aula.</p></div></li>
+          <li class="step-item"><div><h3>Agrega el material</h3><p>Arrastra archivos y carpetas a la ventana. La aplicación prepara una copia segura dentro de su carpeta compartida.</p></div></li>
+          <li class="step-item"><div><h3>Inicia la compartición</h3><p>Open Folder levanta el servicio local y muestra el alias, la dirección IP y el código QR.</p></div></li>
+          <li class="step-item"><div><h3>Proyecta el código QR</h3><p>Los estudiantes lo escanean y descargan desde el navegador, sin instalar aplicaciones.</p></div></li>
+          <li class="step-item"><div><h3>Detén o cierra</h3><p>Al terminar la clase, detén el servicio o cierra Open Folder para retirar el acceso inmediatamente.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section-soft">
+      <div class="container">
+        <div class="guide-panel">
+          <img src="img/guia.png" alt="Guía visual integrada de Open Folder con instrucciones para compartir archivos">
+          <div>
+            <p class="section-kicker">Ayuda integrada</p>
+            <h2>La primera clase también es sencilla</h2>
+            <p>La propia aplicación explica el flujo y mantiene a la vista el estado del servicio. No necesitas memorizar configuraciones.</p>
+            <ul class="guide-list">
+              <li>Indicadores claros de estado</li>
+              <li>Dirección alternativa siempre visible</li>
+              <li>Controles para iniciar, detener y copiar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="seguridad">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Límites claros</p>
+          <h2>Diseñado para compartir dentro del aula</h2>
+          <p>Open Folder prioriza un uso local, temporal y controlado por el docente.</p>
+        </div>
+        <div class="security-grid">
+          <article class="security-card safe">
+            <h3>Lo que protege</h3>
+            <ul class="plain-list">
+              <li>Acceso remoto de solo lectura para estudiantes.</li>
+              <li>Servicio enlazado únicamente a la red local.</li>
+              <li>Rutas confinadas a la carpeta compartida.</li>
+              <li>Sin telemetría ni conexiones salientes necesarias.</li>
+            </ul>
+          </article>
+          <article class="security-card limit">
+            <h3>Lo que debes tener en cuenta</h3>
+            <ul class="plain-list">
+              <li>Todos los dispositivos deben estar en la misma red.</li>
+              <li>No está diseñado para publicar archivos en Internet.</li>
+              <li>El ejecutable aún no tiene firma digital y Windows puede mostrar SmartScreen.</li>
+              <li>El docente debe respetar permisos y licencias del material.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-soft" id="descargar">
+      <div class="container">
+        <div class="download-panel">
+          <div class="download-content">
+            <div>
+              <p class="section-kicker">Versión 1.0.0</p>
+              <h2>Prepara tu próxima clase</h2>
+              <p>Descarga el ejecutable único o el paquete portable. Open Folder incluye HFS 3.2.2 y todo lo necesario para funcionar.</p>
+              <p class="download-note">Software libre bajo GPL-3.0-only · Windows 10/11 x64 · Publicación sin firma digital</p>
+            </div>
+            <div class="download-actions">
+              <a class="button button-primary" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-win-x64.exe">Ejecutable único</a>
+              <a class="button button-secondary" href="https://github.com/Riskbreaker2077/open-folder/releases/latest/download/OpenFolder-win-x64.zip">Paquete ZIP</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preguntas">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Preguntas frecuentes</p>
+          <h2>Antes de empezar</h2>
+        </div>
+        <div class="faq-list">
+          <details><summary>¿Los estudiantes deben instalar algo?</summary><p>No. Solo necesitan un navegador moderno y estar conectados a la misma red local que el equipo del docente.</p></details>
+          <details><summary>¿El ejecutable único es un instalador?</summary><p>No. Es una aplicación autocontenida que se ejecuta directamente. Si prefieres conservar todos los archivos en una carpeta, usa el paquete ZIP portable.</p></details>
+          <details><summary>¿Por qué Windows muestra una advertencia?</summary><p>La versión actual no tiene firma digital. Comprueba que la descarga venga de la release oficial y verifica su checksum SHA-256 antes de ejecutarla.</p></details>
+          <details><summary>¿Funciona sin Internet?</summary><p>Sí. Open Folder opera en la red local; no necesita Internet, cuentas ni servicios en la nube para compartir.</p></details>
+          <details><summary>¿Puedo compartir desde macOS o Linux?</summary><p>La aplicación docente está disponible para Windows 10 y 11 x64. Los estudiantes pueden descargar desde cualquier dispositivo con navegador compatible.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <span>Open Folder · Software libre para el aula</span>
+      <div class="footer-links">
+        <a href="https://github.com/Riskbreaker2077/open-folder">Código fuente</a>
+        <a href="https://github.com/Riskbreaker2077/open-folder/releases/tag/v1.0.0">Release v1.0.0</a>
+        <a href="https://github.com/Riskbreaker2077/open-folder/blob/main/LICENSE">Licencia</a>
+      </div>
     </div>
-
-    <details>
-      <summary>¿Necesito internet?</summary>
-      <p>No. Open Folder solo usa la red local. Funciona igual con el Wi-Fi del colegio caído, siempre que el router siga encendido y todos estén conectados a él.</p>
-    </details>
-    <details>
-      <summary>¿Hay que instalar algo en las tablets?</summary>
-      <p>No. Los estudiantes usan el navegador que ya tienen. Funciona en Android, iPad, portátiles y cualquier dispositivo con navegador.</p>
-    </details>
-    <details>
-      <summary>Windows me dice que la aplicación no es segura.</summary>
-      <p>Es el aviso de SmartScreen, y aparece porque el ejecutable todavía no está firmado con un certificado. Elige <strong>Más información → Ejecutar de todas formas</strong>. El código completo está publicado en GitHub para quien quiera revisarlo.</p>
-    </details>
-    <details>
-      <summary>La dirección con el nombre no funciona en el salón.</summary>
-      <p>Algunas redes escolares bloquean la resolución de nombres <code>.local</code>. Usa la dirección IP de respaldo que aparece justo debajo, o el código QR, que apunta a esa misma IP.</p>
-    </details>
-    <details>
-      <summary>¿Pueden los estudiantes borrar o subir archivos?</summary>
-      <p>No. El acceso remoto es de solo lectura y no existe forma de habilitar la escritura desde la interfaz. Agregar, renombrar y eliminar se hace solamente desde la ventana del profesor.</p>
-    </details>
-    <details>
-      <summary>¿Dónde quedan los archivos?</summary>
-      <p>En <code>Documentos\Open Folder\Compartidos</code>, en tu computador. Open Folder no los mueve a ningún otro lugar ni los sube a internet.</p>
-    </details>
-  </div>
-</section>
-
-<footer>
-  <div class="envoltura">
-    <p>
-      Open Folder ·
-      <a href="https://github.com/Riskbreaker2077/open-folder">Código en GitHub</a> ·
-      <a href="https://github.com/Riskbreaker2077/open-folder/issues">Reportar un problema</a>
-    </p>
-    <p>Hecho para los salones de la I.E. Santa Teresa de Jesús.</p>
-  </div>
-</footer>
-
+  </footer>
 </body>
 </html>
